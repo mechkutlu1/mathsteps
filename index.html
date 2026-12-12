@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#ff8a3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MathSteps">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>MathSteps – daily maths worksheets</title>
+<style>
+:root{--bg:#fdf8ee;--card:#fff;--ink:#2b2a33;--muted:#7a7686;--line:#ece4d3;--acc:#ff8a3d;--acc2:#3aa7a0;--pur:#7b61ff;--good:#2fae66;--bad:#e5484d;--gold:#f5b400;--r:18px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:10px 16px;min-height:46px;background:#efe7d6;touch-action:manipulation;font-weight:650}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4}
+button.pri{background:var(--acc);color:#fff}
+button.sec{background:var(--acc2);color:#fff}
+button.ghost{background:transparent;border:2px solid var(--line)}
+button.sm{min-height:36px;padding:6px 12px;font-size:15px}
+select,input[type=text],input[type=number],input[type=password]{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:46px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);vertical-align:middle}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));background:var(--acc);color:#fff}
+header .logo{font-weight:800;font-size:21px;letter-spacing:.2px}
+nav{margin-left:auto;display:flex;gap:6px}
+nav button{background:rgba(255,255,255,.18);color:#fff;min-height:42px}
+nav button.on{background:#fff;color:var(--acc)}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.pad16{padding:16px;max-width:1040px;margin:0 auto;width:100%}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 2px 0 var(--line)}
+.card h3{margin:0 0 10px;font-size:19px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* home */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}}
+.hello{font-size:26px;font-weight:800;margin:0 0 4px}
+.goalring{display:flex;align-items:center;gap:16px}
+.bigbtn{font-size:22px;min-height:64px;padding:12px 22px;border-radius:20px;width:100%;margin-top:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#f6efe0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px}
+.group{margin-bottom:18px}
+.group h4{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.lvl{background:#fff;border:3px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;font-weight:650}
+.lvl small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+.lvl .st{font-size:15px;letter-spacing:1px;color:var(--gold)}
+.lvl.done{border-color:var(--good);background:#effaf3}
+.lvl.cur{border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,138,61,.18)}
+.lvl.lock{opacity:.45}
+.stickers{font-size:30px;line-height:1.3;word-break:break-all}
+
+/* sheet */
+#sheetView{background:var(--bg);z-index:5}
+.sheetbar{display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#fff;border-bottom:3px solid var(--line)}
+.sheetbar .ttl{flex:1;min-width:0}
+.sheetbar .ttl b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheetbar .ttl small{color:var(--muted)}
+#timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;background:#f6efe0;border-radius:12px;padding:6px 12px}
+#timer.over{color:var(--bad)}
+.sheetBody{flex:1;min-height:0;display:flex;flex-direction:column}
+.probs{flex:1;overflow:auto;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-content:start}
+.pc{background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 14px;position:relative;display:block}
+.pc > * + *{margin-top:8px}
+.pc .num{position:absolute;left:10px;top:6px;font-size:13px;color:var(--muted);font-weight:800}
+.pc .pq{font-size:28px;font-weight:700;text-align:center;padding:8px 24px 0;font-variant-numeric:tabular-nums;display:block;min-height:44px;flex-shrink:0}
+.pc .ans{min-height:50px;border-radius:12px;background:#f8f4ea;border:2px dashed #d9cfba;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;color:var(--pur)}
+.pc.focus{border-color:var(--acc)}
+.pc.focus .ans{border:2px solid var(--acc);background:#fff4ec}
+.pc.focus .ans::after{content:"";width:3px;height:30px;background:var(--acc);margin-left:3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.pc.right{border-color:var(--good)}.pc.right .ans{background:#e9f8ef;border-style:solid;border-color:var(--good);color:var(--good)}
+.pc.wrong{border-color:var(--bad)}.pc.wrong .ans{background:#fdecec;border-style:solid;border-color:var(--bad);color:var(--bad)}
+.pc.shown .ans{color:var(--muted)}
+.pc .mark{position:absolute;right:10px;top:6px;font-size:22px}
+.pc .hint{font-size:13px;color:var(--bad);text-align:center;font-weight:700}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.vert{display:inline-grid;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;line-height:1.15;text-align:right;letter-spacing:3px}
+.vert .ln{border-top:3px solid var(--ink);margin-top:2px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.05}
+.fr i{font-style:normal;padding:0 4px}
+.fr i:first-child{border-bottom:3px solid currentColor}
+.wp{font-size:19px;font-weight:600;line-height:1.4;text-align:left}
+.pc svg.geo{display:block;margin:0 auto}
+.objs{font-size:26px;line-height:1.3;letter-spacing:1px;text-align:center;display:block}
+.g5{white-space:nowrap;display:inline-block;margin:0 7px}
+.x{font-style:italic;color:var(--pur)}
+.padwrap{background:#fff;border-top:3px solid var(--line);padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.msg{text-align:center;font-weight:700;min-height:24px;margin-bottom:6px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:0 auto}
+.keys button{min-height:58px;font-size:28px;font-weight:800;background:#f6efe0;border-radius:16px}
+.keys button.op{background:#ece6ff;color:var(--pur)}
+.keys button.ok{background:var(--acc2);color:#fff}
+.keys button.del{background:#ffe3d1;color:#c55a1b}
+.keys button.blank{visibility:hidden}
+.fin{display:block;margin:10px auto 0;max-width:520px;width:100%;min-height:56px;font-size:20px}
+@media (orientation:landscape) and (min-width:900px){
+  .sheetBody{flex-direction:row}
+  .padwrap{width:380px;border-top:0;border-left:3px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+  .keys button{min-height:70px}
+}
+
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(43,42,51,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay .box{background:#fff;border-radius:24px;padding:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;text-align:center}
+.stars{font-size:52px;letter-spacing:6px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stats3 div{background:#f8f4ea;border-radius:14px;padding:10px}
+.stats3 b{display:block;font-size:26px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+/* sprint */
+.sprintq{font-size:clamp(48px,10vw,88px);font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.sprinta{font-size:clamp(40px,8vw,70px);font-weight:800;text-align:center;color:var(--pur);min-height:1.3em;border-bottom:4px solid var(--line);max-width:320px;margin:0 auto}
+.sprintbar{height:12px;background:#f0e8d8;border-radius:8px;overflow:hidden;max-width:520px;margin:10px auto}
+.sprintbar i{display:block;height:100%;background:var(--acc);width:100%;transition:width .2s linear}
+.flashbad{animation:fb .3s}
+@keyframes fb{50%{background:#fdecec}}
+
+/* parent */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:#f8f4ea;border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:26px}
+.kpi span{color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted)}
+.tw{overflow-x:auto}
+label.f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+label.f:last-child{border-bottom:0}
+
+/* print */
+#printArea{display:none}
+@media print{
+  body{display:block;height:auto;overflow:visible;background:#fff}
+  header,main,.overlay,#confetti{display:none!important}
+  #printArea{display:block;color:#000;font-family:Arial,Helvetica,sans-serif}
+  .pp{page-break-after:always;padding:8mm}
+  .pp h2{margin:0 0 2mm;font-size:18pt}
+  .pp .meta{font-size:11pt;margin-bottom:6mm;display:flex;justify-content:space-between}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:7mm 10mm}
+  .pitem{display:flex;gap:4mm;align-items:center;font-size:17pt;min-height:16mm;border-bottom:1px solid #ccc;padding-bottom:3mm}
+  .pitem .n{font-size:10pt;color:#555;width:7mm}
+  .pitem .vert{font-size:17pt}
+  .pitem .objs{font-size:15pt}
+  .pitem .wp{font-size:12pt}
+  .pitem{break-inside:avoid}
+  .akey{font-size:12pt;columns:3}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🧮 MathSteps</div>
+  <nav>
+    <button data-v="home" class="on" data-en="🏠 Home" data-tr="🏠 Ana sayfa">🏠 Home</button>
+    <button data-v="sprint" data-en="⚡ Sprint" data-tr="⚡ Hız">⚡ Sprint</button>
+    <button data-v="parent" data-en="👪 Parent" data-tr="👪 Veli">👪 Parent</button>
+  </nav>
+</header>
+<main>
+  <section class="view on" id="homeView"><div class="scroll"><div class="pad16" id="homeBody"></div></div></section>
+  <section class="view" id="sprintView"><div class="scroll"><div class="pad16" id="sprintBody"></div></div></section>
+  <section class="view" id="parentView"><div class="scroll"><div class="pad16" id="parentBody"></div></div></section>
+  <section class="view" id="sheetView">
+    <div class="sheetbar">
+      <button class="ghost sm" id="sheetQuit" aria-label="close">✕</button>
+      <div class="ttl"><b id="sheetTitle"></b><small id="sheetSub"></small></div>
+      <button class="ghost sm" id="tipBtn">💡</button>
+      <div id="timer">0:00</div>
+    </div>
+    <div class="sheetBody">
+      <div class="probs" id="probs"></div>
+      <div class="padwrap"><div class="msg" id="msg"></div><div class="keys" id="keys"></div><button class="pri fin" id="finishBtn"></button></div>
+    </div>
+  </section>
+</main>
+<div class="overlay" id="ov" hidden><div class="box" id="ovBox"></div></div>
+<canvas id="confetti" hidden></canvas>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+/* =========================================================================
+   MathSteps: small-step daily maths worksheets (Kumon-style practice)
+   ========================================================================= */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('ms_' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('ms_' + k, JSON.stringify(v)); }catch(e){} }
+};
+const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pk = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = r(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => ymd(new Date());
+const fmtT = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+/* ---------- settings / state ---------- */
+const DEF = { name:'', lang:(navigator.language || 'en').startsWith('tr') ? 'tr' : 'en', goal:2, sound:true, timer:true, instant:false, pin:'', unlockAll:false, setup:false, unlocked:0 };
+const S = Object.assign({}, DEF, LS.get('settings', {}));
+const save = () => LS.set('settings', S);
+let prog = LS.get('prog', {});        // levelId -> {sheets, three, bestAcc, bestTime, mastered}
+let hist = LS.get('hist', []);        // finished sheets
+let missed = LS.get('missed', {});    // plain -> {p, lv, c}
+let stickers = LS.get('stickers', []);
+let sprintBest = LS.get('sprint', {});
+const T = (en, tr) => S.lang === 'tr' ? tr : en;
+function applyLang(){ document.documentElement.lang = S.lang; $$('[data-en]').forEach(e => e.textContent = S.lang === 'tr' ? e.dataset.tr : e.dataset.en); }
+
+/* ---------- rational numbers ---------- */
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a || 1; };
+const Q = (n, d = 1) => { if(d < 0){ n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+const qeq = (x, y) => x.n * y.d === y.n * x.d;
+const MINUS = '−';
+const sn = x => x < 0 ? `(${MINUS}${-x})` : String(x);          // signed number for display
+const fr = (n, d) => `<span class="fr"><i>${n}</i><i>${d}</i></span>`;
+const X = '<span class="x">x</span>';
+
+/* ---------- problem builders ---------- */
+function P(plain, ans, o = {}){ return Object.assign({ plain, html: esc(plain) + ' =', ans: typeof ans === 'number' ? Q(ans) : ans, type: 'int' }, o); }
+const vert = (a, op, b, ans) => P(`${a} ${op} ${b}`, ans, { v: { a, b, op } });
+function decQ(intVal, places){ return Q(intVal, 10 ** places); }
+function decS(q){ return String(parseFloat((q.n / q.d).toFixed(6))); }
+const EMO = ['🍎', '⭐', '🐟', '🌸', '🚗', '⚽', '🐞', '🍓', '🎈', '🐥'];
+
+/* ---------- levels ---------- */
+const GROUPS = {
+  count:{ en:'Counting', tr:'Sayma', i:'🔢' }, add:{ en:'Addition', tr:'Toplama', i:'➕' }, sub:{ en:'Subtraction', tr:'Çıkarma', i:'➖' },
+  mul:{ en:'Multiplication', tr:'Çarpma', i:'✖️' }, div:{ en:'Division', tr:'Bölme', i:'➗' }, frac:{ en:'Fractions', tr:'Kesirler', i:'🍕' },
+  dec:{ en:'Decimals', tr:'Ondalık sayılar', i:'🔟' }, neg:{ en:'Negative numbers', tr:'Negatif sayılar', i:'🌡️' },
+  ops:{ en:'Order of operations', tr:'İşlem önceliği', i:'🧮' }, eq:{ en:'Equations', tr:'Denklemler', i:'⚖️' },
+  num:{ en:'Number sense', tr:'Sayı bilgisi', i:'🔍' }, pct:{ en:'Percent, ratio & average', tr:'Yüzde, oran ve ortalama', i:'💯' },
+  geo:{ en:'Geometry', tr:'Geometri', i:'📐' }, word:{ en:'Word problems', tr:'Problemler', i:'📖' }
+};
+const GROUP_ORDER = ['count', 'add', 'sub', 'mul', 'div', 'num', 'word', 'geo', 'frac', 'dec', 'pct', 'ops', 'neg', 'eq'];
+// L(id, group, English name, Turkish name, problems/sheet, target seconds/problem, extra keys, generator, tip)
+const LEVELS = [];
+function L(id, g, en, tr, n, t, keys, gen, tip){ LEVELS.push({ id, g, en, tr, n, t, keys, gen, tip }); }
+
+/* Counting */
+L('c10', 'count', 'Count to 10', '10’a kadar say', 10, 8, '', () => { const n = r(1, 10), e = pk(EMO); return objs(n, e); },
+  ['Touch each picture once while you count.', 'Sayarken her resme bir kez dokun.']);
+L('c20', 'count', 'Count to 20', '20’ye kadar say', 10, 10, '', () => objs(r(8, 20), pk(EMO)),
+  ['Count in groups of 5: each row has 5.', 'Beşer beşer say: her sırada 5 tane var.']);
+L('seq', 'count', 'Before & after', 'Önce ve sonra', 10, 6, '', () => {
+  const n = r(2, 99); return Math.random() < .5 ? P(`${n}, ?`, n + 1, { html: `${n}, <b>?</b>` }) : P(`?, ${n}`, n - 1, { html: `<b>?</b>, ${n}` });
+}, ['After = one more. Before = one less.', 'Sonra = bir fazlası. Önce = bir eksiği.']);
+/* Addition */
+L('a12', 'add', '+1 and +2', '+1 ve +2', 20, 4, '', () => { const a = r(1, 9), b = r(1, 2); return P(`${a} + ${b}`, a + b); },
+  ['Start from the first number and count on.', 'İlk sayıdan başla ve ileri say.']);
+L('a34', 'add', '+3 and +4', '+3 ve +4', 20, 4, '', () => { const a = r(1, 9), b = r(3, 4); return P(`${a} + ${b}`, a + b); },
+  ['Count on 3 or 4 from the first number.', 'İlk sayıdan 3 veya 4 ileri say.']);
+L('a57', 'add', '+5 to +7', '+5 ile +7', 20, 4, '', () => { const a = r(1, 10), b = r(5, 7); return P(`${a} + ${b}`, a + b); },
+  ['Swap them: 3 + 7 is the same as 7 + 3.', 'Yer değiştir: 3 + 7, 7 + 3 ile aynıdır.']);
+L('a810', 'add', '+8 to +10', '+8 ile +10', 20, 4, '', () => { const a = r(1, 10), b = r(8, 10); return P(`${a} + ${b}`, a + b); },
+  ['+9 is +10 then −1. +10 just adds a ten.', '+9: önce +10, sonra −1. +10 bir onluk ekler.']);
+L('a20', 'add', 'Sums to 20', '20’ye kadar toplama', 20, 4, '', () => { const a = r(2, 12), b = r(2, Math.min(9, 20 - a)); return P(`${a} + ${b}`, a + b); },
+  ['Make 10 first: 8 + 5 = 8 + 2 + 3 = 13.', 'Önce 10 yap: 8 + 5 = 8 + 2 + 3 = 13.']);
+L('a21', 'add', '2-digit + 1-digit', '2 basamak + 1 basamak', 15, 6, '', () => { const a = r(10, 98), b = r(1, 9); return P(`${a} + ${b}`, a + b); },
+  ['Add the ones first. If you pass 10, the tens go up by 1.', 'Önce birlikleri topla. 10’u geçersen onlar 1 artar.']);
+L('a22', 'add', '2-digit + 2-digit', '2 basamak + 2 basamak', 10, 15, '', () => { const a = r(11, 89), b = r(11, 99 - a > 11 ? 99 - a : 11); return vert(a, '+', b, a + b); },
+  ['Line up the columns. Ones first, carry the 1.', 'Basamakları hizala. Önce birlikler, eldeyi unutma.']);
+L('a33', 'add', '3-digit addition', '3 basamaklı toplama', 10, 20, '', () => { const a = r(100, 899), b = r(100, 999 - a > 100 ? 999 - a : 100); return vert(a, '+', b, a + b); },
+  ['Ones, then tens, then hundreds. Write the carry small on top.', 'Birlikler, onlar, sonra yüzler. Eldeyi üste küçük yaz.']);
+L('a3t', 'add', 'Three numbers', 'Üç sayı toplama', 10, 15, '', () => { const a = r(5, 40), b = r(5, 40), c = r(5, 40); return P(`${a} + ${b} + ${c}`, a + b + c); },
+  ['Look for pairs that make 10 or 20.', '10 veya 20 eden çiftleri ara.']);
+/* Subtraction */
+L('s12', 'sub', '−1 and −2', '−1 ve −2', 20, 4, '', () => { const a = r(3, 10), b = r(1, 2); return P(`${a} − ${b}`, a - b); },
+  ['Count back from the first number.', 'İlk sayıdan geriye say.']);
+L('s35', 'sub', '−3 to −5 (to 10)', '−3 ile −5 (10’a kadar)', 20, 4, '', () => { const a = r(5, 10), b = r(3, 5); return P(`${a} − ${b}`, a - b); },
+  ['Think of addition: 9 − 4 = ? means 4 + ? = 9.', 'Toplamayı düşün: 9 − 4 = ? demek 4 + ? = 9.']);
+L('s20', 'sub', 'Subtract within 20', '20 içinde çıkarma', 20, 5, '', () => { const a = r(11, 20), b = r(2, 9); return P(`${a} − ${b}`, a - b); },
+  ['Go back to 10 first: 13 − 5 = 13 − 3 − 2 = 8.', 'Önce 10’a in: 13 − 5 = 13 − 3 − 2 = 8.']);
+L('s21', 'sub', '2-digit − 1-digit', '2 basamak − 1 basamak', 15, 6, '', () => { const a = r(20, 99), b = r(1, 9); return P(`${a} − ${b}`, a - b); },
+  ['If the ones are too small, borrow a ten.', 'Birlikler yetmezse onlardan bir onluk al.']);
+L('s22', 'sub', '2-digit − 2-digit', '2 basamak − 2 basamak', 10, 15, '', () => { const a = r(30, 99), b = r(11, a - 5); return vert(a, '−', b, a - b); },
+  ['Ones first. Borrow when the top digit is smaller.', 'Önce birlikler. Üstteki küçükse onluk al.']);
+L('s33', 'sub', '3-digit subtraction', '3 basamaklı çıkarma', 10, 20, '', () => { const a = r(300, 999), b = r(101, a - 50); return vert(a, '−', b, a - b); },
+  ['Check: answer + bottom number = top number.', 'Kontrol: sonuç + alttaki sayı = üstteki sayı.']);
+/* Multiplication */
+const tbl = list => () => { const a = pk(list), b = r(1, 10); return Math.random() < .5 ? P(`${a} × ${b}`, a * b) : P(`${b} × ${a}`, a * b); };
+L('m25', 'mul', 'Tables 2, 5, 10', '2, 5, 10 çarpım tablosu', 20, 4, '', tbl([2, 5, 10]),
+  ['×2 is doubling. ×10 adds a zero. ×5 ends in 0 or 5.', '×2 iki katıdır. ×10 sona sıfır ekler. ×5 0 ya da 5 ile biter.']);
+L('m34', 'mul', 'Tables 3 and 4', '3 ve 4 çarpım tablosu', 20, 4, '', tbl([3, 4]),
+  ['×4 is double, then double again.', '×4: iki katı, sonra yine iki katı.']);
+L('m67', 'mul', 'Tables 6 and 7', '6 ve 7 çarpım tablosu', 20, 5, '', tbl([6, 7]),
+  ['6 × n = 5 × n + n.', '6 × n = 5 × n + n.']);
+L('m89', 'mul', 'Tables 8 and 9', '8 ve 9 çarpım tablosu', 20, 5, '', tbl([8, 9]),
+  ['9 × n = 10 × n − n. The digits of 9 × n add up to 9.', '9 × n = 10 × n − n. 9’un katlarının rakamları toplamı 9’dur.']);
+L('mall', 'mul', 'All tables', 'Tüm çarpım tablosu', 20, 4, '', tbl([2, 3, 4, 5, 6, 7, 8, 9]),
+  ['Aim for instant answers. Practise the slow ones in Sprint.', 'Hemen cevap vermeye çalış. Yavaş olanları Hız bölümünde çalış.']);
+L('m21', 'mul', '2-digit × 1-digit', '2 basamak × 1 basamak', 10, 15, '', () => { const a = r(12, 99), b = r(2, 9); return vert(a, '×', b, a * b); },
+  ['Multiply the ones, carry, then multiply the tens and add the carry.', 'Birlikleri çarp, eldeyi tut, onları çarpıp eldeyi ekle.']);
+L('m31', 'mul', '3-digit × 1-digit', '3 basamak × 1 basamak', 10, 20, '', () => { const a = r(102, 999), b = r(2, 9); return vert(a, '×', b, a * b); },
+  ['Same steps: ones, tens, hundreds, with carries.', 'Aynı adımlar: birlikler, onlar, yüzler, eldelerle.']);
+L('m22', 'mul', '2-digit × 2-digit', '2 basamak × 2 basamak', 8, 45, '', () => { const a = r(12, 99), b = r(12, 99); return vert(a, '×', b, a * b); },
+  ['Multiply by the ones, then by the tens (shift one place), then add.', 'Önce birliklerle, sonra onlarla çarp (bir basamak kaydır), sonra topla.']);
+/* Division */
+const dv = list => () => { const d = pk(list), q = r(1, 10); return P(`${d * q} ÷ ${d}`, q); };
+L('d25', 'div', '÷ 2, 3, 4, 5', '÷ 2, 3, 4, 5', 20, 5, '', dv([2, 3, 4, 5]),
+  ['Use the times table backwards: 20 ÷ 4 → 4 × ? = 20.', 'Çarpım tablosunu tersten kullan: 20 ÷ 4 → 4 × ? = 20.']);
+L('d69', 'div', '÷ 6, 7, 8, 9', '÷ 6, 7, 8, 9', 20, 5, '', dv([6, 7, 8, 9]),
+  ['Which times-table fact gives this number?', 'Hangi çarpım bu sayıyı verir?']);
+L('drem', 'div', 'Division with remainder', 'Kalanlı bölme', 15, 10, 'r', () => { const d = r(2, 9), q = r(1, 9), k = r(0, d - 1), a = d * q + k; return P(`${a} ÷ ${d}`, { q, r: k }, { type: 'rem' }); },
+  ['Find the biggest fact that fits, then what is left. Write it as 7 R 2.', 'Sığan en büyük çarpımı bul, artanı kalan yaz: 7 K 2 gibi (R tuşu).']);
+L('d21', 'div', '2-digit ÷ 1-digit', '2 basamak ÷ 1 basamak', 10, 15, '', () => { const d = r(2, 9), q = r(10, Math.floor(99 / d)); return P(`${d * q} ÷ ${d}`, q); },
+  ['Divide the tens first, then the ones.', 'Önce onlukları, sonra birlikleri böl.']);
+L('d31', 'div', 'Long division', 'Uzun bölme', 8, 40, 'r', () => { const d = r(2, 9), q = r(15, Math.floor(990 / d)), k = r(0, d - 1); return P(`${d * q + k} ÷ ${d}`, { q, r: k }, { type: 'rem' }); },
+  ['Divide, multiply, subtract, bring down. Repeat.', 'Böl, çarp, çıkar, aşağı indir. Tekrarla.']);
+/* Fractions */
+const FD = [2, 3, 4, 5, 6, 8, 10, 12];
+function properFrac(dmax = 12){ const d = r(2, dmax), n = r(1, d - 1); return [n, d]; }
+L('fs', 'frac', 'Simplify fractions', 'Kesir sadeleştirme', 10, 20, 'f', () => {
+  let [n, d] = properFrac(9); const g = gcd(n, d); n /= g; d /= g; const k = r(2, 6);
+  return P(`${n * k}/${d * k}`, Q(n, d), { html: fr(n * k, d * k) + ' =', type: 'frac', reduce: true });
+}, ['Divide top and bottom by the same number until you can’t any more.', 'Pay ve paydayı aynı sayıya, artık bölünmeyene kadar böl.']);
+L('fsame', 'frac', '+ − same denominator', 'Paydaları eşit kesirler', 10, 20, 'f', () => {
+  const d = r(3, 12); let a = r(1, d - 1), b = r(1, d - 1); const plus = Math.random() < .6; if(!plus && a < b) [a, b] = [b, a]; if(!plus && a === b) a = Math.min(d - 1, a + 1), b = Math.max(1, b - 1);
+  const ans = Q(plus ? a + b : a - b, d);
+  return P(`${a}/${d} ${plus ? '+' : '−'} ${b}/${d}`, ans, { html: `${fr(a, d)} ${plus ? '+' : '−'} ${fr(b, d)} =`, type: 'frac', reduce: true });
+}, ['Keep the bottom, add or subtract the tops, then simplify.', 'Paydayı koru, payları topla veya çıkar, sonra sadeleştir.']);
+L('fdiff', 'frac', '+ − different denominators', 'Paydaları farklı kesirler', 8, 40, 'f', () => {
+  let d1 = pk(FD), d2 = pk(FD.filter(x => x !== d1)); let a = r(1, d1 - 1), b = r(1, d2 - 1); let plus = Math.random() < .55;
+  if(!plus && a / d1 < b / d2){ [a, b] = [b, a]; [d1, d2] = [d2, d1]; }
+  if(!plus && a * d2 === b * d1) plus = true;
+  const ans = Q(plus ? a * d2 + b * d1 : a * d2 - b * d1, d1 * d2);
+  return P(`${a}/${d1} ${plus ? '+' : '−'} ${b}/${d2}`, ans, { html: `${fr(a, d1)} ${plus ? '+' : '−'} ${fr(b, d2)} =`, type: 'frac', reduce: true });
+}, ['Find a common denominator first (e.g. 1/2 = 3/6, 1/3 = 2/6).', 'Önce ortak payda bul (ör. 1/2 = 3/6, 1/3 = 2/6).']);
+L('fmul', 'frac', 'Multiply fractions', 'Kesirlerde çarpma', 10, 25, 'f', () => {
+  const [a, b] = properFrac(9), [c, d] = properFrac(9);
+  return P(`${a}/${b} × ${c}/${d}`, Q(a * c, b * d), { html: `${fr(a, b)} × ${fr(c, d)} =`, type: 'frac', reduce: true });
+}, ['Top × top, bottom × bottom. Simplify (you can cancel first).', 'Pay × pay, payda × payda. Sadeleştir (önce de sadeleştirebilirsin).']);
+L('fdiv', 'frac', 'Divide fractions', 'Kesirlerde bölme', 10, 30, 'f', () => {
+  const [a, b] = properFrac(9), [c, d] = properFrac(9);
+  return P(`${a}/${b} ÷ ${c}/${d}`, Q(a * d, b * c), { html: `${fr(a, b)} ÷ ${fr(c, d)} =`, type: 'frac', reduce: true });
+}, ['Flip the second fraction and multiply.', 'İkinci kesri ters çevir ve çarp.']);
+L('fof', 'frac', 'Fraction of a number', 'Bir sayının kesri', 10, 15, '', () => {
+  const d = r(2, 10), n = r(1, d - 1), w = d * r(1, 10);
+  return P(`${n}/${d} × ${w}`, n * w / d, { html: `${fr(n, d)} × ${w} =` });
+}, ['Divide by the bottom, multiply by the top: 3/4 of 20 → 20 ÷ 4 × 3.', 'Paydaya böl, payla çarp: 20’nin 3/4’ü → 20 ÷ 4 × 3.']);
+/* Decimals */
+function decNum(){ const p = r(1, 2); const v = r(p === 1 ? 11 : 101, p === 1 ? 999 : 9999); return { q: decQ(v, p), s: (v / 10 ** p).toFixed(p) }; }
+L('dadd', 'dec', 'Add & subtract decimals', 'Ondalık toplama/çıkarma', 10, 25, 'd', () => {
+  let A = decNum(), B = decNum(); const plus = Math.random() < .55;
+  if(!plus && A.q.n * B.q.d < B.q.n * A.q.d) [A, B] = [B, A];
+  const ans = Q(plus ? A.q.n * B.q.d + B.q.n * A.q.d : A.q.n * B.q.d - B.q.n * A.q.d, A.q.d * B.q.d);
+  return P(`${A.s} ${plus ? '+' : '−'} ${B.s}`, ans, { type: 'dec' });
+}, ['Line up the decimal points. Add zeros to fill empty places.', 'Virgülleri alt alta getir. Boş yerlere sıfır yaz.']);
+L('dmul', 'dec', 'Decimal × whole number', 'Ondalık × tam sayı', 10, 20, 'd', () => {
+  const p = r(1, 2), v = r(11, p === 1 ? 999 : 999), b = r(2, 9);
+  return P(`${(v / 10 ** p).toFixed(p)} × ${b}`, decQ(v * b, p), { type: 'dec' });
+}, ['Multiply as if there were no point, then put back the same number of decimal places.', 'Virgül yokmuş gibi çarp, sonra aynı sayıda ondalık basamak ayır.']);
+L('d10', 'dec', '× and ÷ by 10, 100, 1000', '10, 100, 1000 ile çarpma/bölme', 15, 8, 'd', () => {
+  const p = r(0, 2), v = r(1, 9999), m = pk([10, 100, 1000]), mul = Math.random() < .5;
+  const s = p ? (v / 10 ** p).toFixed(p) : String(v);
+  return P(`${s} ${mul ? '×' : '÷'} ${m}`, mul ? Q(v * m, 10 ** p) : Q(v, 10 ** p * m), { type: 'dec' });
+}, ['× moves the digits left; ÷ moves them right, one place per zero.', '× rakamları sola, ÷ sağa kaydırır; her sıfır için bir basamak.']);
+/* Negative numbers */
+const nz = (a, b) => { let x; do{ x = r(a, b); }while(x === 0); return x; };
+L('nadd', 'neg', 'Add & subtract negatives', 'Negatiflerle toplama/çıkarma', 15, 10, 'n', () => {
+  const a = nz(-15, 15), b = nz(-15, 15), plus = Math.random() < .5;
+  return P(`${sn(a)} ${plus ? '+' : '−'} ${sn(b)}`, plus ? a + b : a - b);
+}, ['Subtracting a negative is adding: 3 − (−2) = 3 + 2.', 'Negatif çıkarmak toplamaktır: 3 − (−2) = 3 + 2.']);
+L('nmul', 'neg', 'Multiply & divide negatives', 'Negatiflerle çarpma/bölme', 15, 8, 'n', () => {
+  const a = nz(-10, 10), b = nz(-10, 10);
+  return Math.random() < .5 ? P(`${sn(a)} × ${sn(b)}`, a * b) : P(`${sn(a * b)} ÷ ${sn(b)}`, a);
+}, ['Same signs → positive. Different signs → negative.', 'İşaretler aynı → pozitif. Farklı → negatif.']);
+/* Order of operations */
+L('o1', 'ops', '× before +', 'Önce çarpma', 10, 15, '', () => {
+  const a = r(2, 20), b = r(2, 9), c = r(2, 9);
+  return pk([() => P(`${a} + ${b} × ${c}`, a + b * c), () => P(`${b} × ${c} + ${a}`, b * c + a),
+    () => { const A = b * c + r(0, 20); return P(`${A} − ${b} × ${c}`, A - b * c); }, () => { const q = r(2, 9); return P(`${a} + ${b * q} ÷ ${b}`, a + q); }])();
+}, ['Do × and ÷ before + and −.', 'Önce × ve ÷, sonra + ve − yapılır.']);
+L('o2', 'ops', 'Brackets first', 'Önce parantez', 10, 20, '', () => {
+  const a = r(2, 12), b = r(2, 12), c = r(2, 6), d = r(1, 10);
+  return pk([() => P(`(${a} + ${b}) × ${c}`, (a + b) * c), () => P(`(${a} + ${b}) × ${c} − ${d}`, (a + b) * c - d),
+    () => { const x = a + b; return P(`${c} × (${x} − ${b})`, c * a); }, () => { const s = c * r(2, 9); return P(`(${s} − ${c}) ÷ ${c}`, (s - c) / c); }])();
+}, ['Brackets → × ÷ → + −, working left to right.', 'Parantez → × ÷ → + −, soldan sağa.']);
+/* Equations */
+const eqP = (txt, x) => P(txt + ', x = ?', x, { html: `<span>${txt.replace(/x/g, X)}</span><div class="muted" style="width:100%;font-size:18px">${X} = ?</div>`, eq: true });
+L('e1', 'eq', 'x + a = b', 'x + a = b', 10, 15, '', () => {
+  const x = r(1, 30), a = r(1, 30);
+  return pk([() => eqP(`x + ${a} = ${x + a}`, x), () => eqP(`${a} + x = ${x + a}`, x), () => eqP(`x − ${a} = ${x}`, x + a)])();
+}, ['Do the opposite to both sides: x + 5 = 12 → x = 12 − 5.', 'İki tarafa da tersini uygula: x + 5 = 12 → x = 12 − 5.']);
+L('e2', 'eq', 'ax = b', 'ax = b', 10, 15, '', () => {
+  const x = r(1, 12), a = r(2, 9);
+  return Math.random() < .7 ? eqP(`${a}x = ${a * x}`, x) : eqP(`x ÷ ${a} = ${x}`, a * x);
+}, ['3x means 3 × x. Divide both sides by 3.', '3x, 3 × x demektir. İki tarafı 3’e böl.']);
+L('e3', 'eq', 'ax + b = c', 'ax + b = c', 10, 25, '', () => {
+  const x = r(1, 12), a = r(2, 9), b = r(1, 20);
+  return (Math.random() < .6 || a * x <= b) ? eqP(`${a}x + ${b} = ${a * x + b}`, x) : eqP(`${a}x − ${b} = ${a * x - b}`, x);
+}, ['First undo the + or −, then undo the ×.', 'Önce + veya −’yi geri al, sonra ×’yi.']);
+L('e4', 'eq', 'Brackets & x on both sides', 'Parantez ve iki tarafta x', 8, 40, '', () => {
+  const x = r(1, 10);
+  if(Math.random() < .5){ const a = r(2, 6), b = r(1, 9); return eqP(`${a}(x + ${b}) = ${a * (x + b)}`, x); }
+  const a = r(3, 9), c = r(1, a - 1), b = r(1, 15), d = a * x + b - c * x; return eqP(`${a}x + ${b} = ${c}x + ${d}`, x);
+}, ['Open the brackets, collect x on one side, numbers on the other.', 'Parantezi aç, x’leri bir tarafa, sayıları diğer tarafa topla.']);
+
+/* ===== Extra levels for ages 9–12 ===== */
+const NAMES = ['Ali', 'Elif', 'Can', 'Zeynep', 'Emir', 'Defne', 'Mert', 'Ada', 'Kerem', 'Ece'];
+const cyc = (key, arr) => { cyc.c = cyc.c || {}; cyc.c[key] = (cyc.c[key] ?? r(0, arr.length - 1)) + 1; return arr[cyc.c[key] % arr.length]; };
+const wp = (txt, ans, o = {}) => P(txt, ans, Object.assign({ html: `<div class="wp">${esc(txt)}</div>` }, o));
+const sup = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+const fmtN = n => S.lang === 'tr' ? n.toLocaleString('tr-TR') : n.toLocaleString('en-US');
+/* --- small SVG drawings for geometry --- */
+function svgBox(inner, w = 190, h = 120){ return `<svg class="geo" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${inner}</svg>`; }
+const lbl = (x, y, t, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" font-weight="700" fill="#7b61ff">${t}</text>`;
+function rectSVG(w, h){
+  const k = Math.min(130 / w, 70 / h), W = Math.max(30, w * k), H = Math.max(22, h * k), x = (160 - W) / 2, y = 10;
+  return svgBox(`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#fff4ec" stroke="#2b2a33" stroke-width="2.5"/>${lbl(x + W / 2, y + H + 18, w + ' cm')}${lbl(x + W + 6, y + H / 2 + 5, h + ' cm', 'start')}`);
+}
+function triSVG(b, h){
+  const x0 = 25, x1 = 145, y0 = 95, ax = 60, ay = 15;
+  return svgBox(`<polygon points="${x0},${y0} ${x1},${y0} ${ax},${ay}" fill="#e9f8ef" stroke="#2b2a33" stroke-width="2.5"/><line x1="${ax}" y1="${ay}" x2="${ax}" y2="${y0}" stroke="#e5484d" stroke-dasharray="5 4" stroke-width="2"/><rect x="${ax}" y="${y0 - 9}" width="9" height="9" fill="none" stroke="#e5484d"/>${lbl((x0 + x1) / 2, y0 + 18, b + ' cm')}${lbl(ax + 6, (ay + y0) / 2 + 5, h + ' cm', 'start')}`);
+}
+function angSVG(a, b){
+  return svgBox(`<polygon points="20,100 170,100 70,15" fill="#ece6ff" stroke="#2b2a33" stroke-width="2.5"/>${lbl(42, 94, a + '°')}${lbl(146, 94, b + '°')}${lbl(72, 42, '?')}`);
+}
+function cubSVG(l, w, h){
+  const L = 90, H = 50, D = 28, x = 20, y = 40;
+  return svgBox(`<polygon points="${x},${y} ${x + L},${y} ${x + L},${y + H} ${x},${y + H}" fill="#fff4ec" stroke="#2b2a33" stroke-width="2"/><polygon points="${x},${y} ${x + D},${y - D * .7} ${x + L + D},${y - D * .7} ${x + L},${y}" fill="#ffe3d1" stroke="#2b2a33" stroke-width="2"/><polygon points="${x + L},${y} ${x + L + D},${y - D * .7} ${x + L + D},${y + H - D * .7} ${x + L},${y + H}" fill="#ffd2b5" stroke="#2b2a33" stroke-width="2"/>${lbl(x + L / 2, y + H + 18, l + ' cm')}${lbl(x + L + D + 4, y + H / 2 - 6, h + ' cm', 'start')}${lbl(x + L + D / 2 + 4, y - D * .7 - 4, w + ' cm', 'start')}`, 200, 120);
+}
+const geoP = (plain, ans, svg, q) => P(plain, ans, { html: `${svg}<div class="wp" style="text-align:center">${q}</div>` });
+
+/* bigger arithmetic */
+L('a44', 'add', '4-digit addition', '4 basamaklı toplama', 10, 25, '', () => { const a = r(1000, 8999), b = r(1000, Math.max(1000, 9999 - a)); return vert(a, '+', b, a + b); },
+  ['Same as before, one more column. Keep the columns straight!', 'Öncekiyle aynı, bir basamak fazla. Basamakları düzgün hizala!']);
+L('s44', 'sub', '4-digit subtraction (with zeros)', '4 basamaklı çıkarma (sıfırlı)', 10, 30, '', () => {
+  const a = Math.random() < .5 ? r(2, 9) * 1000 + pk([0, 0, r(1, 9), r(1, 9) * 10]) : r(2000, 9999); const b = r(1000, a - 100); return vert(a, '−', b, a - b);
+}, ['Borrowing across zeros: 5003 → 4 thousands, 9 hundreds, 9 tens, 13 ones.', 'Sıfırlardan onluk alma: 5003 → 4 binlik, 9 yüzlük, 9 onluk, 13 birlik.']);
+L('m12', 'mul', 'Tables 11 and 12', '11 ve 12 çarpım tablosu', 20, 5, '', () => { const a = pk([11, 12]), b = r(2, 12); return Math.random() < .5 ? P(`${a} × ${b}`, a * b) : P(`${b} × ${a}`, a * b); },
+  ['12 × n = 10 × n + 2 × n.', '12 × n = 10 × n + 2 × n.']);
+L('mment', 'mul', 'Mental: tens & hundreds', 'Zihinden: onluk ve yüzlükler', 15, 8, '', () => { const a = r(2, 9) * pk([10, 100]), b = r(2, 9) * pk([1, 10, 10, 100]); return P(`${a} × ${b}`, a * b); },
+  ['40 × 30 → 4 × 3 = 12, then add the two zeros: 1200.', '40 × 30 → 4 × 3 = 12, sonra iki sıfırı ekle: 1200.']);
+L('m32', 'mul', '3-digit × 2-digit', '3 basamak × 2 basamak', 8, 60, '', () => { const a = r(102, 999), b = r(12, 99); return vert(a, '×', b, a * b); },
+  ['Two rows: × ones, × tens (shift left), then add. Estimate first: 312 × 48 ≈ 300 × 50.', 'İki satır: × birlik, × onluk (sola kaydır), sonra topla. Önce tahmin et: 312 × 48 ≈ 300 × 50.']);
+L('d42', 'div', '4-digit ÷ 1-digit', '4 basamak ÷ 1 basamak', 8, 45, 'r', () => { const d = r(3, 9), q = r(Math.ceil(1000 / d), Math.floor(9990 / d)), k = r(0, d - 1); return P(`${d * q + k} ÷ ${d}`, { q, r: k }, { type: 'rem' }); },
+  ['Divide, multiply, subtract, bring down: 4 times.', 'Böl, çarp, çıkar, indir: 4 kez.']);
+L('d2d', 'div', 'Dividing by 2-digit numbers', '2 basamaklı sayıya bölme', 8, 60, 'r', () => { const d = r(12, 48), q = r(11, Math.floor(999 / d)), k = Math.random() < .5 ? 0 : r(1, d - 1); return P(`${d * q + k} ÷ ${d}`, k ? { q, r: k } : { q, r: 0 }, { type: 'rem' }); },
+  ['Round the divisor to guess: ÷ 23 is about ÷ 20. Check by multiplying.', 'Böleni yuvarlayarak tahmin et: ÷ 23 yaklaşık ÷ 20. Çarparak kontrol et.']);
+/* number sense */
+L('round', 'num', 'Rounding', 'Yuvarlama', 15, 10, '', () => {
+  const m = pk([10, 100, 1000]), n = r(m * 2, 99999), ans = Math.floor(n / m + 0.5) * m;
+  return P(`round ${n} → ${m}`, ans, { html: `<div class="wp" style="text-align:center">${T(`Round <b>${fmtN(n)}</b> to the nearest ${fmtN(m)}`, `<b>${fmtN(n)}</b> sayısını en yakın ${({ 10: '10’a', 100: '100’e', 1000: '1000’e' })[m]} yuvarla`)}</div>` });
+}, ['Look at the digit just to the right: 5 or more → round up.', 'Hemen sağındaki rakama bak: 5 veya daha büyükse yukarı yuvarla.']);
+L('pow', 'num', 'Squares, cubes & powers', 'Kare, küp ve üslü sayılar', 15, 8, '', () => pk([
+  () => { const a = r(2, 15); return P(`${a}²`, a * a, { html: `${a}² =` }); }, () => { const a = r(2, 6); return P(`${a}³`, a ** 3, { html: `${a}³ =` }); },
+  () => { const k = r(2, 10); return P(`2^${k}`, 2 ** k, { html: `2${sup(k)} =` }); }, () => { const k = r(2, 6); return P(`10^${k}`, 10 ** k, { html: `10${sup(k)} =` }); }])(),
+  ['5² = 5 × 5. 2³ = 2 × 2 × 2.', '5² = 5 × 5. 2³ = 2 × 2 × 2.']);
+L('gcf', 'num', 'Greatest common factor (GCF)', 'EBOB (en büyük ortak bölen)', 10, 20, '', () => {
+  const g = r(2, 12); let x, y; do{ x = r(2, 9); y = r(2, 9); }while(x === y || gcd(x, y) !== 1); const a = g * x, b = g * y;
+  return P(`GCF(${a}, ${b})`, g, { html: `${T('GCF', 'EBOB')}(${a}, ${b}) =` });
+}, ['List the factors of both numbers and pick the biggest one they share.', 'İki sayının da bölenlerini yaz, ortak olan en büyüğünü seç.']);
+L('lcm', 'num', 'Least common multiple (LCM)', 'EKOK (en küçük ortak kat)', 10, 20, '', () => {
+  let a, b; do{ a = r(2, 15); b = r(2, 15); }while(a === b); return P(`LCM(${a}, ${b})`, a * b / gcd(a, b), { html: `${T('LCM', 'EKOK')}(${a}, ${b}) =` });
+}, ['Count up in the bigger number until the smaller one divides it.', 'Büyük sayının katlarını say; küçük sayıya bölünen ilk kat cevaptır.']);
+/* fractions */
+L('fmix', 'frac', 'Mixed numbers ↔ improper', 'Tam sayılı ↔ bileşik kesir', 10, 15, 'f', () => {
+  const w = r(1, 5), d = r(2, 9), n = r(1, d - 1);
+  return Math.random() < .5
+    ? P(`${w} ${n}/${d} → improper`, Q(w * d + n, d), { html: `${w}${fr(n, d)} =<div class="muted" style="font-size:16px">${T('write as an improper fraction', 'bileşik kesir olarak yaz')}</div>`, type: 'frac', reduce: true, improper: true })
+    : P(`${w * d + n}/${d} → mixed`, Q(w * d + n, d), { html: `${fr(w * d + n, d)} =<div class="muted" style="font-size:16px">${T('write as a mixed number (use ␣)', 'tam sayılı kesir olarak yaz (␣ tuşu)')}</div>`, type: 'frac', reduce: true, mixedOnly: true });
+}, ['2 3/4 = (2 × 4 + 3)/4 = 11/4. Backwards: 11 ÷ 4 = 2 remainder 3.', '2 tam 3/4 = (2 × 4 + 3)/4 = 11/4. Tersi: 11 ÷ 4 = 2, kalan 3.']);
+L('fmadd', 'frac', 'Add & subtract mixed numbers', 'Tam sayılı kesirlerle işlem', 8, 40, 'f', () => {
+  const d = pk([2, 3, 4, 5, 6, 8]), w1 = r(1, 6), w2 = r(1, 4), n1 = r(1, d - 1), n2 = r(1, d - 1); const A = w1 * d + n1, B = w2 * d + n2;
+  const plus = Math.random() < .55 || A <= B;
+  return P(`${w1} ${n1}/${d} ${plus ? '+' : '−'} ${w2} ${n2}/${d}`, Q(plus ? A + B : A - B, d), { html: `${w1}${fr(n1, d)} ${plus ? '+' : '−'} ${w2}${fr(n2, d)} =`, type: 'frac', reduce: true });
+}, ['Add the wholes, add the fractions, then tidy up. Or change both to improper fractions first.', 'Tamları topla, kesirleri topla, sonra düzenle. Ya da önce ikisini de bileşik kesre çevir.']);
+/* decimals */
+L('ddiv', 'dec', 'Decimal ÷ whole number', 'Ondalık ÷ tam sayı', 10, 25, 'd', () => {
+  const p = r(1, 2), v = r(11, p === 1 ? 199 : 999), b = r(2, 9), A = v * b; return P(`${(A / 10 ** p).toFixed(p)} ÷ ${b}`, decQ(v, p), { type: 'dec' });
+}, ['Divide as usual and put the point in the answer straight above the point in the number.', 'Normal böl; sonuçtaki virgülü, bölünen sayıdaki virgülün tam üstüne koy.']);
+/* percent, ratio, mean */
+L('pct1', 'pct', 'Percent of a number', 'Bir sayının yüzdesi', 10, 15, '', () => {
+  const p = pk([10, 20, 25, 50, 75, 5, 15, 30, 40, 60, 1]), n = 100 / gcd(p, 100) * r(1, 12) * pk([1, 2, 5]);
+  return P(`${p}% of ${n}`, p * n / 100, { html: T(`${p}% of ${n} =`, `${n} sayısının %${p} kadarı =`) });
+}, ['10% = ÷ 10, 50% = half, 25% = quarter. 30% = 3 × 10%.', '%10 = ÷ 10, %50 = yarısı, %25 = çeyreği. %30 = 3 × %10.']);
+L('pct2', 'pct', 'What percent?', 'Yüzde kaç?', 10, 20, '', () => {
+  const b = pk([20, 25, 40, 50, 80, 200, 400, 500]), p = pk([10, 20, 25, 40, 50, 60, 75, 80]); const a = p * b / 100;
+  if(a !== Math.round(a)) return P(`${b / 2} of ${b} %`, 50, { html: T(`${b / 2} is ?% of ${b}`, `${b / 2}, ${b} sayısının yüzde kaçıdır?`) });
+  return P(`${a} of ${b} %`, p, { html: T(`${a} is ?% of ${b}`, `${a}, ${b} sayısının yüzde kaçıdır?`) });
+}, ['Make a fraction and turn it into hundredths: 15/60 = 1/4 = 25/100 = 25%.', 'Kesir yaz ve paydayı 100 yap: 15/60 = 1/4 = 25/100 = %25.']);
+L('ratio', 'pct', 'Ratio & sharing', 'Oran ve paylaştırma', 10, 25, '', () => {
+  let a = r(1, 5), b = r(1, 7); if(a === b) b++; const k = r(2, 12), S0 = (a + b) * k, big = Math.random() < .5;
+  return P(`share ${S0} ${a}:${b} ${big ? 'first' : 'second'}`, (big ? a : b) * k, { html: `<div class="wp">${T(`Share ${S0} sweets in the ratio ${a} : ${b}. How many does the <b>${big ? 'first' : 'second'}</b> child get?`, `${S0} şekeri ${a} : ${b} oranında paylaştır. <b>${big ? 'Birinci' : 'İkinci'}</b> çocuk kaç şeker alır?`)}</div>` });
+}, ['Add the parts (3 + 5 = 8), find one part (40 ÷ 8 = 5), then multiply.', 'Parçaları topla (3 + 5 = 8), bir parçayı bul (40 ÷ 8 = 5), sonra çarp.']);
+L('mean', 'pct', 'Average (mean)', 'Aritmetik ortalama', 10, 25, '', () => {
+  let n, m, xs; do{ n = pk([3, 4, 5]); m = r(5, 40); xs = Array.from({ length: n - 1 }, () => r(Math.max(1, m - 15), m + 15)); xs.push(m * n - xs.reduce((s, x) => s + x, 0)); }while(xs[n - 1] < 1);
+  return P(`mean(${xs.join(', ')})`, m, { html: `<div class="wp" style="text-align:center">${T('Average of', 'Ortalama:')} ${xs.join(', ')}</div>` });
+}, ['Add them all, then divide by how many numbers there are.', 'Hepsini topla, sonra sayı adedine böl.']);
+/* geometry */
+L('per', 'geo', 'Perimeter', 'Çevre', 10, 20, '', () => {
+  const w = r(3, 20), h = r(2, 15); return geoP(`perimeter ${w}x${h}`, 2 * (w + h), rectSVG(w, h), T('Perimeter = ? cm', 'Çevre = ? cm'));
+}, ['Perimeter = all the way round: 2 × (length + width).', 'Çevre = etrafındaki toplam uzunluk: 2 × (uzun kenar + kısa kenar).']);
+L('area', 'geo', 'Area of rectangles', 'Dikdörtgenin alanı', 10, 20, '', () => {
+  const w = r(3, 20), h = r(2, 15); return geoP(`area ${w}x${h}`, w * h, rectSVG(w, h), T('Area = ? cm²', 'Alan = ? cm²'));
+}, ['Area = length × width, in square cm.', 'Alan = uzun kenar × kısa kenar (cm²).']);
+L('tri', 'geo', 'Area of triangles', 'Üçgenin alanı', 10, 25, '', () => {
+  const b = 2 * r(2, 10), h = r(2, 12); return geoP(`triangle ${b},${h}`, b * h / 2, triSVG(b, h), T('Area = ? cm²', 'Alan = ? cm²'));
+}, ['Triangle area = base × height ÷ 2.', 'Üçgenin alanı = taban × yükseklik ÷ 2.']);
+L('ang', 'geo', 'Angles in a triangle', 'Üçgende açılar', 10, 15, '', () => {
+  const a = r(25, 95), b = r(20, Math.min(110, 160 - a)); return geoP(`angle ${a},${b}`, 180 - a - b, angSVG(a, b), T('? = how many degrees?', '? = kaç derece?'));
+}, ['The three angles of a triangle add up to 180°.', 'Üçgenin iç açılarının toplamı 180°’dir.']);
+L('vol', 'geo', 'Volume of boxes', 'Prizmanın hacmi', 10, 25, '', () => {
+  const l = r(2, 12), w = r(2, 8), h = r(2, 10); return geoP(`volume ${l}x${w}x${h}`, l * w * h, cubSVG(l, w, h), T('Volume = ? cm³', 'Hacim = ? cm³'));
+}, ['Volume = length × width × height.', 'Hacim = uzunluk × genişlik × yükseklik.']);
+/* word problems (generated in the current language) */
+L('w1', 'word', 'Word problems: + and −', 'Problemler: + ve −', 8, 40, '', () => {
+  const n = pk(NAMES), a = r(120, 950), b = r(35, 480);
+  return cyc('w1', [
+    () => wp(T(`${n} collected ${a} stamps and then got ${b} more. How many stamps does ${n} have now?`, `${n} ${a} pul biriktirdi, sonra ${b} pul daha aldı. Şimdi kaç pulu var?`), a + b),
+    () => { const A = Math.max(a, b + 50); return wp(T(`A library had ${A} books. ${b} were lent out. How many books are still in the library?`, `Bir kütüphanede ${A} kitap vardı. ${b} kitap ödünç verildi. Kütüphanede kaç kitap kaldı?`), A - b); },
+    () => { const A = Math.max(a, b + 20); return wp(T(`One tower is ${A} m tall and another is ${b} m tall. How much taller is the first tower?`, `Bir kule ${A} m, diğeri ${b} m yüksekliğinde. Birinci kule kaç m daha yüksek?`), A - b); },
+    () => { const c = r(20, Math.min(300, a + b - 10)); return wp(T(`A school has ${a} girls and ${b} boys. ${c} of them go on a trip. How many stay at school?`, `Bir okulda ${a} kız ve ${b} erkek öğrenci var. ${c} öğrenci geziye gidiyor. Okulda kaç öğrenci kalır?`), a + b - c); }])();
+}, ['Read twice. Underline the numbers. Ask: does it get bigger (+) or smaller (−)?', 'İki kez oku. Sayıların altını çiz. Sor: artıyor mu (+), azalıyor mu (−)?']);
+L('w2', 'word', 'Word problems: × and ÷', 'Problemler: × ve ÷', 8, 40, '', () => {
+  const a = r(3, 12), b = r(6, 48), n = pk(NAMES);
+  return cyc('w2', [
+    () => wp(T(`There are ${a} boxes with ${b} pencils in each box. How many pencils are there altogether?`, `Her birinde ${b} kalem olan ${a} kutu var. Toplam kaç kalem vardır?`), a * b),
+    () => wp(T(`${a * b} stickers are shared equally between ${a} children. How many stickers does each child get?`, `${a * b} çıkartma ${a} çocuğa eşit olarak paylaştırılıyor. Her çocuk kaç çıkartma alır?`), b),
+    () => { const rows = r(8, 25), seats = r(12, 30); return wp(T(`A cinema has ${rows} rows with ${seats} seats in each row. How many seats are there?`, `Bir sinemada her sırada ${seats} koltuk olan ${rows} sıra var. Toplam kaç koltuk vardır?`), rows * seats); },
+    () => { const e = r(40, 200); return wp(T(`${n} has ${e} eggs and puts them in boxes of 12. How many boxes can be completely filled?`, `${n} elindeki ${e} yumurtayı 12’lik kutulara koyuyor. Kaç kutu tamamen dolar?`), Math.floor(e / 12)); }])();
+}, ['“Each” and “altogether” → ×. “Shared equally” → ÷.', '“Her birinde” ve “toplam” → ×. “Eşit paylaştır” → ÷.']);
+L('w3', 'word', 'Two-step problems', 'İki adımlı problemler', 8, 60, '', () => {
+  const n = pk(NAMES);
+  return cyc('w3', [
+    () => { const k = r(2, 6), p = r(4, 25), pay = Math.ceil(k * p / 50) * 50 + pk([0, 50, 100]); return wp(T(`${n} buys ${k} notebooks at ${p} TL each and pays with ${pay} TL. How much change does ${n} get?`, `${n}, tanesi ${p} TL olan ${k} defter alıyor ve ${pay} TL veriyor. Kaç TL para üstü alır?`), pay - k * p); },
+    () => { const c = r(4, 9), s = r(6, 15), e = r(5, c * s - 5); return wp(T(`${c} children each have ${s} sweets. Together they eat ${e} sweets. How many sweets are left?`, `${c} çocuğun her birinde ${s} şeker var. Toplam ${e} şeker yiyorlar. Kaç şeker kalır?`), c * s - e); },
+    () => { const p = r(3, 9), d = r(2, 6), w = r(2, 4); return wp(T(`${n} reads ${p} pages a day, ${d} days a week. How many pages in ${w} weeks?`, `${n} haftada ${d} gün, günde ${p} sayfa kitap okuyor. ${w} haftada kaç sayfa okur?`), p * d * w); },
+    () => { const big = r(3, 8), each = r(10, 40), small = r(5, 30); return wp(T(`A shop sells ${big} big bags of ${each} apples and ${small} single apples. How many apples did it sell?`, `Bir manav her birinde ${each} elma olan ${big} büyük torba ve ${small} tane tek elma satıyor. Toplam kaç elma satmıştır?`), big * each + small); }])();
+}, ['Step 1: what can you work out first? Step 2: use that answer.', '1. adım: önce neyi bulabilirsin? 2. adım: o cevabı kullan.']);
+L('w4', 'word', 'Fraction & percent problems', 'Kesir ve yüzde problemleri', 8, 50, '', () => {
+  return cyc('w4', [
+    () => { const d = pk([3, 4, 5, 6]), n = r(1, d - 1), tot = d * r(4, 8); return wp(T(`A class has ${tot} students. ${n}/${d} of them are girls. How many girls are there?`, `Bir sınıfta ${tot} öğrenci var. Öğrencilerin ${n}/${d} kadarı kız. Kaç kız öğrenci vardır?`), n * tot / d); },
+    () => { const P0 = r(4, 30) * 20, p = pk([10, 20, 25, 50]); return wp(T(`A jacket costs ${P0} TL. It is ${p}% off. How many TL is the discount?`, `Bir mont ${P0} TL. %${p} indirim var. İndirim kaç TL’dir?`), P0 * p / 100); },
+    () => { const P0 = r(4, 30) * 20, p = pk([10, 20, 25, 50]); return wp(T(`A bike costs ${P0} TL. In the sale it is ${p}% cheaper. What is the sale price in TL?`, `Bir bisiklet ${P0} TL. İndirimde %${p} daha ucuz. İndirimli fiyatı kaç TL’dir?`), P0 - P0 * p / 100); },
+    () => { const L0 = r(2, 9) * 4; return wp(T(`A ribbon is ${L0} m long. ${pk(NAMES)} uses 3/4 of it. How many metres are left?`, `Bir kurdele ${L0} m uzunluğunda. ${pk(NAMES)} kurdelenin 3/4’ünü kullanıyor. Kaç metre kalır?`), L0 / 4); }])();
+}, ['Find one part first (÷ bottom), then the parts you need (× top).', 'Önce bir parçayı bul (paydaya böl), sonra istenen parçaları (payla çarp).']);
+L('o3', 'ops', 'Powers in expressions', 'Üslü ifadelerle işlem', 10, 25, '', () => {
+  const a = r(2, 9), b = r(2, 9), c = r(2, 9);
+  return pk([() => P(`${a}² + ${b} × ${c}`, a * a + b * c), () => P(`(${a} + ${b})² − ${c}`, (a + b) ** 2 - c), () => P(`${a * b} ÷ ${b} + ${c}²`, a + c * c), () => { const bb = Math.min(b, 2 * a * a - 1); return P(`2 × ${a}² − ${bb}`, 2 * a * a - bb); }])();
+}, ['Brackets → powers → × ÷ → + −.', 'Parantez → üs → × ÷ → + −.']);
+
+/* progression order */
+const ORDER = ['c10', 'c20', 'seq', 'a12', 'a34', 'a57', 'a810', 'a20', 's12', 's35', 's20', 'a21', 's21', 'm25', 'm34', 'a22', 's22', 'm67', 'm89', 'mall', 'd25', 'd69',
+  'a33', 's33', 'a3t', 'drem', 'm21', 'd21', 'mment', 'a44', 's44', 'm12', 'm31', 'round', 'w1', 'd31', 'm22', 'w2', 'per', 'area', 'fs', 'fsame', 'fof', 'pow', 'gcf', 'lcm',
+  'fmix', 'fdiff', 'fmadd', 'dadd', 'd10', 'dmul', 'ddiv', 'm32', 'd42', 'w3', 'pct1', 'tri', 'ang', 'fmul', 'fdiv', 'pct2', 'ratio', 'mean', 'vol', 'w4', 'd2d',
+  'o1', 'o2', 'o3', 'nadd', 'nmul', 'e1', 'e2', 'e3', 'e4'];
+LEVELS.sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id));
+
+function objs(n, e){
+  let h = ''; for(let i = 0; i < n; i += 5) h += `<span class="g5">${e.repeat(Math.min(5, n - i))}</span>`;
+  return P(`${e} × ${n} (count)`, n, { html: `<div class="objs">${h}</div>` });
+}
+const LV = Object.fromEntries(LEVELS.map((l, i) => [l.id, Object.assign(l, { idx: i })]));
+const lname = l => T(l.en, l.tr);
+const gname = g => GROUPS[g].i + ' ' + T(GROUPS[g].en, GROUPS[g].tr);
+
+function makeSheet(level, count){
+  const out = [], seen = new Set(); let guard = 0;
+  while(out.length < count && guard++ < count * 40){ const p = level.gen(); if(seen.has(p.plain) && guard < count * 30) continue; seen.add(p.plain); out.push(p); }
+  return out;
+}
+
+/* ---------- answer parsing & checking ---------- */
+function parseAns(s){
+  s = s.trim().replace(/\s+/g, ' ').replace(/−/g, '-').replace(/,/g, '.');
+  let m;
+  if((m = s.match(/^(-?\d+) ?R ?(\d+)$/i))) return { kind: 'rem', q: +m[1], r: +m[2] };
+  if((m = s.match(/^(-?)(\d+) (\d+)\/(\d+)$/))){ const w = +m[2], n = +m[3], d = +m[4]; if(!d) return null; const sg = m[1] ? -1 : 1; return { kind: 'q', q: Q(sg * (w * d + n), d), reduced: gcd(n, d) === 1 && n < d, mixed: true }; }
+  if((m = s.match(/^(-?\d+)\/(\d+)$/))){ const n = +m[1], d = +m[2]; if(!d) return null; return { kind: 'q', q: Q(n, d), reduced: gcd(n, d) === 1 && d !== 1 }; }
+  if((m = s.match(/^(-?)(\d*)\.?(\d*)$/)) && (m[2] || m[3])){ const p = m[3].length; const v = +(m[2] + m[3] || '0'); return { kind: 'q', q: Q((m[1] ? -1 : 1) * v, 10 ** p), reduced: true }; }
+  return null;
+}
+function check(p, s){
+  const a = parseAns(s); if(!a) return { ok: false };
+  if(p.type === 'rem'){
+    if(a.kind === 'rem') return { ok: a.q === p.ans.q && a.r === p.ans.r };
+    if(a.kind === 'q' && a.q.d === 1 && p.ans.r === 0) return { ok: a.q.n === p.ans.q };
+    return { ok: false };
+  }
+  if(a.kind !== 'q') return { ok: false };
+  const ok = qeq(a.q, p.ans);
+  if(ok && p.improper && a.mixed) return { ok: false, why: 'improper' };
+  if(ok && p.mixedOnly && !a.mixed && /\//.test(s)) return { ok: false, why: 'mixed' };
+  if(ok && p.reduce && !a.reduced && a.q.d !== 1) return { ok: false, why: 'simplify' };
+  if(ok && p.reduce && a.q.d === 1 && /\//.test(s)) return { ok: false, why: 'simplify' };
+  return { ok };
+}
+function fmtAns(p){ const a = fmtAns0(p); return S.lang === 'tr' && p.type === 'dec' ? a.replace('.', ',') : a; }
+function fmtAns0(p){
+  if(p.type === 'rem') return p.ans.r ? `${p.ans.q} R ${p.ans.r}` : String(p.ans.q);
+  const { n, d } = p.ans; if(d === 1) return String(n).replace('-', MINUS);
+  if(p.type === 'dec') return decS(p.ans).replace('-', MINUS);
+  if(p.mixedOnly && n > d) return `${Math.floor(n / d)} ${n % d}/${d}`;
+  return `${n}/${d}`.replace('-', MINUS);
+}
+function probHTML(p){
+  return S.lang === 'tr' ? probHTML0(p).replace(/(\d)\.(\d)/g, '$1,$2') : probHTML0(p);
+}
+function probHTML0(p){
+  if(p.v){
+    const w = Math.max(String(p.v.a).length, String(p.v.b).length + 2);
+    const pad = (s, n) => s.padStart(n, ' ');
+    return `<div class="vert"><div>${pad(String(p.v.a), w)}</div><div>${p.v.op}${pad(String(p.v.b), w - 1)}</div><div class="ln"></div></div>`;
+  }
+  return p.html;
+}
+
+/* ---------- sounds ---------- */
+let AC = null;
+function beep(ok){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok === 'win' ? [523, 659, 784, 1047] : ok ? [660, 880] : [220, 180];
+    notes.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = ok === false ? 'square' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, AC.currentTime + i * .09); g.gain.exponentialRampToValueAtTime(ok === false ? .05 : .15, AC.currentTime + i * .09 + .01); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + i * .09 + .16);
+      o.connect(g).connect(AC.destination); o.start(AC.currentTime + i * .09); o.stop(AC.currentTime + i * .09 + .18); });
+  }catch(e){}
+}
+
+/* ---------- keypad ---------- */
+function buildKeys(el, extra, onKey){
+  const ex = [];
+  if(extra.includes('n')) ex.push(['−', 'neg', 'op']);
+  if(extra.includes('d')) ex.push([',', '.', 'op']);
+  if(extra.includes('f')) ex.push(['/', '/', 'op'], ['␣', ' ', 'op']);
+  if(extra.includes('r')) ex.push(['R', 'R', 'op']);
+  const e = i => ex[i] || ['', '', 'blank'];
+  const layout = [['7', '7'], ['8', '8'], ['9', '9'], ['⌫', 'del', 'del'], ['4', '4'], ['5', '5'], ['6', '6'], e(0), ['1', '1'], ['2', '2'], ['3', '3'], e(1), e(2), ['0', '0'], e(3), ['✓', 'ok', 'ok']];
+  el.innerHTML = layout.map(([t, k, c]) => `<button data-k="${esc(k)}" class="${c || ''}">${esc(t)}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', ev => { ev.preventDefault(); if(b.dataset.k) onKey(b.dataset.k); }));
+}
+function editInput(s, k){
+  if(k === 'del') return s.slice(0, -1);
+  if(k === 'neg') return s.startsWith('-') ? s.slice(1) : '-' + s;
+  if(s.length >= 12) return s;
+  if(k === '.' && s.includes('.')) return s;
+  if(k === '/' && (s.includes('/') || !/\d$/.test(s))) return s;
+  if(k === ' ' && (s.includes(' ') || s.includes('/') || !/\d$/.test(s))) return s;
+  if(/R ?$/.test(s) && k === ' ') return s;
+  if(k === 'R' && (/R/.test(s) || !/\d ?$/.test(s))) return s;
+  return s + k;
+}
+const showInput = s => esc(s.replace(/-/g, MINUS).replace(/\./g, S.lang === 'tr' ? ',' : '.').replace(/R/g, S.lang === 'tr' ? ' K ' : ' R '));
+
+/* =========================================================================
+   SHEET
+   ========================================================================= */
+let SH = null;   // current sheet
+function startSheet(levelId, problems){
+  const level = levelId === 'review' ? { id: 'review', en: 'Mistakes review', tr: 'Hatalarımı çalış', keys: reviewKeys(problems), t: 15, tip: ['These are problems you found hard before. Take your time!', 'Bunlar daha önce zorlandığın sorular. Acele etme!'] } : LV[levelId];
+  const ps = problems || makeSheet(level, level.n);
+  SH = { level, ps, inp: ps.map(() => ''), st: ps.map(() => 'empty'), tries: ps.map(() => 0), firstWrong: new Set(), focus: 0, phase: S.instant ? 'fix' : 'work', t0: Date.now(), firstPass: null, target: ps.length * level.t, done: false };
+  $('#sheetTitle').textContent = levelId === 'review' ? '🔁 ' + lname(level) : `${GROUPS[level.g].i} ${lname(level)}`;
+  $('#sheetSub').textContent = T(`${ps.length} problems · target ${fmtT(SH.target)}`, `${ps.length} soru · hedef süre ${fmtT(SH.target)}`);
+  $('#timer').hidden = !S.timer;
+  buildKeys($('#keys'), level.keys || '', onKey);
+  showView('sheet');
+  renderSheet(); setMsg(T('Tap a box, type the answer, press ✓', 'Bir kutuya dokun, cevabı yaz, ✓ bas'));
+  clearInterval(SH.tick); SH.tick = setInterval(tickTimer, 500); tickTimer();
+}
+function reviewKeys(ps){ let k = ''; ps.forEach(p => { if(p.type === 'frac') k += 'f'; if(p.type === 'dec') k += 'd'; if(p.type === 'rem') k += 'r'; if((p.ans.n ?? p.ans.q) < 0) k += 'n'; }); return k; }
+function tickTimer(){
+  if(!SH) return; const s = ((SH.firstPass ?? Date.now()) - SH.t0) / 1000;
+  const t = $('#timer'); t.textContent = '⏱ ' + fmtT(s); t.classList.toggle('over', s > SH.target);
+}
+function renderSheet(){
+  $('#probs').innerHTML = SH.ps.map((p, i) => cardHTML(i)).join('');
+  $$('#probs .pc').forEach(c => c.addEventListener('pointerdown', () => setFocus(+c.dataset.i)));
+  updateFinish();
+}
+function cardHTML(i){
+  const p = SH.ps[i], st = SH.st[i];
+  const cls = ['pc', i === SH.focus && !SH.done ? 'focus' : '', st === 'right' ? 'right' : '', st === 'wrong' ? 'wrong' : '', st === 'shown' ? 'shown' : ''].join(' ');
+  const mark = st === 'right' ? '✅' : st === 'wrong' ? '❌' : st === 'shown' ? '👀' : '';
+  const hint = SH.hint && SH.hint[i] ? `<div class="hint">${SH.hint[i]}</div>` : '';
+  return `<div class="${cls}" data-i="${i}"><span class="num">${i + 1}</span><span class="mark">${mark}</span><div class="pq">${probHTML(p)}</div><div class="ans">${showInput(SH.inp[i])}</div>${hint}</div>`;
+}
+function refreshCard(i){ const old = $(`#probs .pc[data-i="${i}"]`); if(!old) return; old.outerHTML = cardHTML(i); const c = $(`#probs .pc[data-i="${i}"]`); c.addEventListener('pointerdown', () => setFocus(i)); return c; }
+function setFocus(i){
+  if(SH.done) return; const prev = SH.focus; SH.focus = i; refreshCard(prev); const c = refreshCard(i);
+  if(c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function editable(i){ return SH.st[i] !== 'right' && SH.st[i] !== 'shown'; }
+function onKey(k){
+  if(!SH || SH.done) return;
+  const i = SH.focus;
+  if(k === 'ok') return submitOne(i);
+  if(!editable(i)) return;
+  SH.inp[i] = editInput(SH.inp[i], k);
+  if(SH.st[i] === 'wrong') SH.st[i] = 'editing';
+  if(SH.hint) SH.hint[i] = '';
+  refreshCard(i); updateFinish();
+}
+function nextOpen(from, pred){ const n = SH.ps.length; for(let k = 1; k <= n; k++){ const j = (from + k) % n; if(pred(j)) return j; } return -1; }
+function submitOne(i){
+  if(!editable(i)) { const j = nextOpen(i, j => editable(j)); if(j >= 0) setFocus(j); return; }
+  if(!SH.inp[i].trim()) return;
+  if(SH.phase === 'work'){
+    SH.st[i] = 'pending'; refreshCard(i);
+    const j = nextOpen(i, j => SH.st[j] === 'empty'); if(j >= 0) setFocus(j); else setMsg(T('All answered! Press “Check my sheet”.', 'Hepsi cevaplandı! “Kontrol et”e bas.'));
+    updateFinish(); return;
+  }
+  grade(i, true);
+  afterGrade();
+}
+function grade(i, single){
+  const p = SH.ps[i], res = check(p, SH.inp[i]);
+  SH.tries[i]++;
+  SH.hint = SH.hint || [];
+  if(res.ok){ SH.st[i] = 'right'; if(single) beep(true); }
+  else{
+    if(SH.tries[i] === 1) SH.firstWrong.add(i);
+    if(SH.tries[i] >= 3){ SH.st[i] = 'shown'; SH.inp[i] = fmtAns(p).replace(MINUS, '-'); SH.hint[i] = T('Answer shown. Look at it carefully!', 'Cevap gösterildi. Dikkatle incele!'); }
+    else { SH.st[i] = 'wrong'; SH.hint[i] = res.why === 'simplify' ? T('Correct value: now simplify it!', 'Değer doğru: şimdi sadeleştir!') : res.why === 'improper' ? T('Right value, but write it as an improper fraction', 'Değer doğru, ama bileşik kesir olarak yaz') : res.why === 'mixed' ? T('Right value, but write it as a mixed number', 'Değer doğru, ama tam sayılı kesir olarak yaz') : ''; }
+    if(single) beep(false);
+  }
+  const c = refreshCard(i); if(c && !res.ok){ c.classList.add('shake'); }
+  return res.ok;
+}
+function afterGrade(){
+  if(SH.firstPass == null && SH.ps.every((_, j) => SH.tries[j] > 0)) SH.firstPass = Date.now();
+  if(SH.st.every(s => s === 'right' || s === 'shown')) return finishSheet();
+  const k = nextOpen(SH.focus, j => editable(j));
+  if(k >= 0) setFocus(k);
+  const left = SH.st.filter(s => s === 'wrong' || s === 'editing').length;
+  if(left) setMsg(T(`Fix the red ones (${left} left). You can do it! 💪`, `Kırmızıları düzelt (${left} kaldı). Yapabilirsin! 💪`));
+  updateFinish();
+}
+function checkAll(){
+  if(SH.phase !== 'work') return;
+  SH.ps.forEach((_, i) => { if(SH.st[i] === 'empty' && SH.inp[i].trim()) SH.st[i] = 'pending'; });
+  if(SH.st.some(s => s === 'empty')){ setMsg(T('Answer every problem first.', 'Önce bütün soruları cevapla.')); const j = SH.st.indexOf('empty'); setFocus(j); return; }
+  SH.firstPass = Date.now(); SH.phase = 'fix';
+  let good = 0; SH.ps.forEach((_, i) => { if(grade(i, false)) good++; });
+  beep(good === SH.ps.length ? true : false);
+  afterGrade();
+}
+function updateFinish(){
+  const b = $('#finishBtn');
+  if(SH.phase === 'work'){ b.hidden = false; const n = SH.st.filter(s => s !== 'empty').length; b.textContent = T(`Check my sheet (${n}/${SH.ps.length})`, `Kontrol et (${n}/${SH.ps.length})`); b.disabled = n < SH.ps.length; }
+  else b.hidden = true;
+}
+function setMsg(t){ $('#msg').textContent = t; }
+$('#finishBtn').onclick = () => checkAll();
+$('#sheetQuit').onclick = () => { if(SH && !SH.done && !confirm(T('Leave this sheet? It will not be saved.', 'Bu sayfadan çıkılsın mı? Kaydedilmeyecek.'))) return; closeSheet(); };
+$('#tipBtn').onclick = () => { if(!SH) return; const t = SH.level.tip || ['', '']; overlay(`<h2 style="margin-top:0">💡 ${T('Tip', 'İpucu')}</h2><p style="font-size:20px">${esc(T(t[0], t[1]))}</p>${exampleHTML()}<button class="pri" onclick="closeOv()">${T('Got it', 'Tamam')}</button>`); };
+function exampleHTML(){ if(!SH || SH.level.id === 'review') return ''; const p = SH.level.gen(); return `<p class="muted">${T('Example', 'Örnek')}:</p><div class="pc" style="max-width:300px;margin:0 auto 14px"><div class="pq">${probHTML(p)}</div><div class="ans">${esc(fmtAns(p))}</div></div>`; }
+function closeSheet(){ if(SH) clearInterval(SH.tick); SH = null; showView('home'); }
+
+function finishSheet(){
+  SH.done = true; clearInterval(SH.tick);
+  if(SH.firstPass == null) SH.firstPass = Date.now();
+  const n = SH.ps.length, fc = n - SH.firstWrong.size, acc = fc / n, sec = Math.round((SH.firstPass - SH.t0) / 1000), inTime = sec <= SH.target;
+  const stars = acc >= .9 && inTime ? 3 : (acc >= .9 || (acc >= .8 && inTime)) ? 2 : 1;
+  const lv = SH.level;
+  // mistakes book
+  SH.ps.forEach((p, i) => {
+    const key = p.plain;
+    if(SH.firstWrong.has(i)){ const m = missed[key] || { p, lv: lv.id === 'review' ? (missed[key] && missed[key].lv) || 'review' : lv.id, c: 0 }; m.c = Math.min(5, m.c + 1); missed[key] = m; }
+    else if(lv.id === 'review' && missed[key]){ missed[key].c--; if(missed[key].c <= 0) delete missed[key]; }
+  });
+  LS.set('missed', missed);
+  hist.push({ d: Date.now(), day: today(), lv: lv.id, n, fc, sec, tgt: SH.target, stars, tot: Math.round((Date.now() - SH.t0) / 1000) });
+  if(hist.length > 2000) hist = hist.slice(-2000); LS.set('hist', hist);
+  let mastered = false, sticker = '';
+  if(lv.id !== 'review'){
+    const g = prog[lv.id] || { sheets: 0, three: 0, bestAcc: 0, bestTime: null, mastered: false };
+    g.sheets++; if(stars === 3) g.three++; g.bestAcc = Math.max(g.bestAcc, acc); if(acc >= .9) g.bestTime = g.bestTime == null ? sec : Math.min(g.bestTime, sec);
+    if(!g.mastered && g.three >= 3){ g.mastered = true; mastered = true; if(lv.idx >= S.unlocked){ S.unlocked = Math.min(LEVELS.length - 1, lv.idx + 1); save(); } }
+    prog[lv.id] = g; LS.set('prog', prog);
+  }
+  if(stars === 3 || mastered){ sticker = pk(['🦁', '🐼', '🦊', '🐸', '🐙', '🦄', '🐢', '🦖', '🚀', '🌈', '🏆', '🎸', '🍩', '🐳', '🦋', '🌻', '⚡', '🎯', '🍉', '🐯', '🤖', '👑', '🧩', '🐬']); stickers.push(sticker); LS.set('stickers', stickers); }
+  beep('win'); if(stars === 3 || mastered) confetti();
+  const g = prog[lv.id];
+  const toMaster = g && !g.mastered ? T(`${3 - g.three} more ⭐⭐⭐ sheet${3 - g.three > 1 ? 's' : ''} to master this level.`, `Bu seviyeyi geçmek için ${3 - g.three} tane daha ⭐⭐⭐ sayfa.`) : '';
+  const nextL = LEVELS[lv.idx + 1];
+  const doneToday = hist.filter(h => h.day === today()).length;
+  overlay(`<div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <h2 style="margin:6px 0">${mastered ? T('Level mastered! 🎉', 'Seviye tamamlandı! 🎉') : stars === 3 ? T('Brilliant!', 'Harika!') : stars === 2 ? T('Well done!', 'Aferin!') : T('Good effort, try again!', 'İyi çalıştın, tekrar dene!')}</h2>
+    <div class="stats3"><div><b>${fc}/${n}</b><span class="muted">${T('right first time', 'ilk seferde doğru')}</span></div><div><b>${fmtT(sec)}</b><span class="muted">${T('time', 'süre')} (${T('target', 'hedef')} ${fmtT(SH.target)})</span></div><div><b>${doneToday}/${S.goal}</b><span class="muted">${T('sheets today', 'bugünkü sayfa')}</span></div></div>
+    ${sticker ? `<p style="font-size:20px">${T('New sticker', 'Yeni çıkartma')}: <span style="font-size:44px">${sticker}</span></p>` : ''}
+    <p class="muted">${mastered && nextL ? T('Unlocked', 'Açıldı') + ': <b>' + esc(lname(nextL)) + '</b>' : esc(toMaster)}</p>
+    <div class="row" style="justify-content:center">
+      <button class="ghost" onclick="closeOv();closeSheet()">🏠 ${T('Home', 'Ana sayfa')}</button>
+      ${lv.id === 'review' ? '' : `<button class="sec" onclick="closeOv();startSheet('${lv.id}')">🔁 ${T('Same level again', 'Aynı seviye')}</button>`}
+      ${mastered && nextL ? `<button class="pri" onclick="closeOv();startSheet('${nextL.id}')">➡ ${T('Next level', 'Sonraki seviye')}</button>` : ''}
+    </div>`);
+}
+
+/* ---------- overlay & confetti ---------- */
+function overlay(html){ $('#ovBox').innerHTML = html; $('#ov').hidden = false; }
+function closeOv(){ $('#ov').hidden = true; }
+function confetti(){
+  const c = $('#confetti'), x = c.getContext('2d'); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#ff8a3d', '#3aa7a0', '#7b61ff', '#f5b400', '#e5484d', '#2fae66'];
+  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, s: 6 + Math.random() * 7, a: Math.random() * 6, c: pk(cols) }));
+  const t0 = performance.now();
+  const f = now => { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+    if(now - t0 < 2600) requestAnimationFrame(f); else c.hidden = true; };
+  requestAnimationFrame(f);
+}
+
+/* =========================================================================
+   HOME
+   ========================================================================= */
+function isUnlocked(l){ return S.unlockAll || l.idx <= S.unlocked; }
+function currentLevel(){ const u = Math.min(S.unlocked, LEVELS.length - 1); return LEVELS.slice(u).find(l => !(prog[l.id] && prog[l.id].mastered)) || LEVELS[u]; }
+function streak(){
+  const days = new Set(hist.map(h => h.day)); let n = 0; const d = new Date();
+  if(!days.has(today())) d.setDate(d.getDate() - 1);
+  while(days.has(ymd(d))){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function ring(v, max){ const p = Math.min(1, v / max), R = 34, C = 2 * Math.PI * R; return `<svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="${R}" fill="none" stroke="#f0e8d8" stroke-width="10"/><circle cx="45" cy="45" r="${R}" fill="none" stroke="${p >= 1 ? '#2fae66' : '#ff8a3d'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90 45 45)"/><text x="45" y="52" text-anchor="middle" font-size="22" font-weight="800" fill="#2b2a33">${v}/${max}</text></svg>`; }
+function renderHome(){
+  const cur = currentLevel(), done = hist.filter(h => h.day === today()).length, st = streak(), nm = Object.keys(missed).length;
+  const g = prog[cur.id] || { three: 0 };
+  let html = `<div class="hero">
+    <div class="card"><p class="hello">${T('Hello', 'Merhaba')}${S.name ? ', ' + esc(S.name) : ''}! 👋</p>
+      <div class="chips"><span class="chip">🔥 ${st} ${T('day streak', 'gün seri')}</span><span class="chip">⭐ ${hist.filter(h => h.stars === 3).length}</span><span class="chip">🏅 ${Object.values(prog).filter(p => p.mastered).length} ${T('levels', 'seviye')}</span></div>
+      <button class="pri bigbtn" id="contBtn">▶ ${T('Today’s sheet', 'Bugünün sayfası')}: ${esc(lname(cur))}</button>
+      <p class="muted small" style="margin:8px 0 0">${GROUPS[cur.g].i} ${esc(T(GROUPS[cur.g].en, GROUPS[cur.g].tr))} · ${'⭐'.repeat(Math.min(3, g.three))}${'☆'.repeat(3 - Math.min(3, g.three))} ${T('to master', 'ile geçilir')}</p>
+      ${nm ? `<button class="sec bigbtn" id="revBtn" style="font-size:18px;min-height:52px">🔁 ${T('Practise my mistakes', 'Hatalarımı çalış')} (${nm})</button>` : ''}
+    </div>
+    <div class="card"><h3>${T('Today’s goal', 'Bugünün hedefi')}</h3><div class="goalring">${ring(done, S.goal)}<div>${done >= S.goal ? T('Goal reached! 🎉 Extra sheets make you even stronger.', 'Hedefe ulaştın! 🎉 Fazladan sayfalar seni daha da güçlendirir.') : T(`${S.goal - done} sheet${S.goal - done > 1 ? 's' : ''} to go. A little every day!`, `${S.goal - done} sayfa kaldı. Her gün biraz!`)}</div></div>
+      <h3 style="margin-top:14px">${T('Sticker book', 'Çıkartma defteri')}</h3><div class="stickers">${stickers.slice(-40).join('') || `<span class="muted small">${T('Get ⭐⭐⭐ on a sheet to earn stickers!', '⭐⭐⭐ alarak çıkartma kazan!')}</span>`}</div></div>
+  </div>`;
+  html += `<div class="card"><h3>🗺️ ${T('Level map', 'Seviye haritası')}</h3>`;
+  for(const gk of GROUP_ORDER){
+    const ls = LEVELS.filter(l => l.g === gk);
+    html += `<div class="group"><h4>${gname(gk)}</h4><div class="lvls">` + ls.map(l => {
+      const p = prog[l.id] || { three: 0 }, un = isUnlocked(l), dn = p.mastered, cu = l === cur;
+      return `<button class="lvl ${dn ? 'done' : ''} ${cu ? 'cur' : ''} ${un ? '' : 'lock'}" data-l="${l.id}" ${un ? '' : 'disabled'}><span>${esc(lname(l))}<small>${l.n} ${T('problems', 'soru')} · ${fmtT(l.n * l.t)}</small></span><span class="st">${dn ? '✅' : un ? '⭐'.repeat(Math.min(3, p.three)) + '☆'.repeat(3 - Math.min(3, p.three)) : '🔒'}</span></button>`;
+    }).join('') + `</div></div>`;
+  }
+  html += `<p class="muted small">${T('A level is mastered after 3 sheets with ⭐⭐⭐ (90% right first time and within the target time). Then the next level unlocks.', 'Bir seviye 3 kez ⭐⭐⭐ (ilk seferde %90 doğru ve hedef sürede) alınca geçilir. Sonra sıradaki seviye açılır.')}</p></div>`;
+  $('#homeBody').innerHTML = html;
+  $('#contBtn').onclick = () => startSheet(cur.id);
+  if($('#revBtn')) $('#revBtn').onclick = startReview;
+  $$('#homeBody .lvl').forEach(b => b.onclick = () => startSheet(b.dataset.l));
+}
+function startReview(){
+  const list = Object.values(missed).sort((a, b) => b.c - a.c).slice(0, 10).map(m => m.p);
+  if(!list.length) return;
+  startSheet('review', shuffle(list));
+}
+
+/* =========================================================================
+   SPRINT (60-second facts)
+   ========================================================================= */
+const SPRINTS = {
+  add: { en: 'Addition to 20', tr: '20’ye kadar toplama', gen: () => LV.a20.gen() },
+  sub: { en: 'Subtraction to 20', tr: '20’ye kadar çıkarma', gen: () => LV.s20.gen() },
+  mix: { en: '+ and − mixed', tr: '+ ve − karışık', gen: () => Math.random() < .5 ? LV.a20.gen() : LV.s20.gen() },
+  mul: { en: 'All times tables', tr: 'Tüm çarpım tablosu', gen: () => LV.mall.gen() },
+  div: { en: 'Division facts', tr: 'Bölme', gen: () => Math.random() < .5 ? LV.d25.gen() : LV.d69.gen() }
+};
+SPRINTS.mul12 = { en: 'Tables up to 12', tr: '12’ye kadar çarpım', gen: () => { const a = r(2, 12), b = r(2, 12); return P(`${a} × ${b}`, a * b); } };
+SPRINTS.sq = { en: 'Square numbers', tr: 'Kare sayılar', gen: () => { const a = r(2, 15); return P(`${a}²`, a * a); } };
+SPRINTS.mix4 = { en: '+ − × ÷ mixed', tr: '+ − × ÷ karışık', gen: () => pk([LV.a20.gen, LV.s20.gen, LV.mall.gen, LV.d69.gen, LV.d25.gen])() };
+for(let t = 2; t <= 12; t++) SPRINTS['t' + t] = { en: `× ${t} table`, tr: `${t}’${[6, 9, 10].includes(t) ? 'lar' : 'ler'} tablosu`, gen: () => { const b = r(1, 10); return Math.random() < .5 ? P(`${t} × ${b}`, t * b) : P(`${b} × ${t}`, t * b); } };
+let SP = null;
+function renderSprint(){
+  if(SP && SP.running) return;
+  const sel = LS.get('sprintSel', 'mul');
+  $('#sprintBody').innerHTML = `<div class="card" style="text-align:center"><h3>⚡ ${T('60-second sprint', '60 saniye hız turu')}</h3>
+    <p class="muted">${T('Answer as many as you can. Fast facts make long sums easy!', 'Olabildiğince çok soru çöz. Hızlı işlem, uzun soruları kolaylaştırır!')}</p>
+    <select id="spSel" style="font-size:20px;margin:6px 0 14px">${Object.entries(SPRINTS).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(T(v.en, v.tr))}${sprintBest[k] ? ' · 🏆 ' + sprintBest[k] : ''}</option>`).join('')}</select><br>
+    <button class="pri bigbtn" id="spGo" style="max-width:360px">▶ ${T('Start', 'Başla')}</button></div>
+    <div class="card"><h3>🏆 ${T('Best scores', 'En iyi skorlar')}</h3>${Object.keys(sprintBest).length ? `<div class="chips">${Object.entries(sprintBest).map(([k, v]) => `<span class="chip">${esc(T(SPRINTS[k].en, SPRINTS[k].tr))}: ${v}</span>`).join('')}</div>` : `<p class="muted">${T('No scores yet.', 'Henüz skor yok.')}</p>`}</div>`;
+  $('#spSel').onchange = e => LS.set('sprintSel', e.target.value);
+  $('#spGo').onclick = () => startSprint($('#spSel').value);
+}
+function startSprint(kind){
+  SP = { kind, running: true, score: 0, errs: 0, inp: '', t0: performance.now(), dur: 60000 };
+  $('#sprintBody').innerHTML = `<div class="card" style="text-align:center"><div class="row" style="justify-content:space-between"><b>✅ <span id="spScore">0</span></b><b id="spTime">60</b><button class="ghost sm" id="spStop">✕</button></div>
+    <div class="sprintbar"><i id="spBar"></i></div><div class="sprintq" id="spQ"></div><div class="sprinta" id="spA"></div></div><div class="keys" id="spKeys" style="max-width:420px"></div>`;
+  buildKeys($('#spKeys'), '', k => {
+    if(!SP || !SP.running) return;
+    if(k === 'ok'){ spCheck(true); return; }
+    SP.inp = editInput(SP.inp, k); $('#spA').textContent = SP.inp; spCheck(false);
+  });
+  $('#spStop').onclick = () => { SP.running = false; renderSprint(); };
+  spNext(); spLoop();
+}
+function spNext(){ let p; do{ p = SPRINTS[SP.kind].gen(); }while(SP.p && p.plain === SP.p.plain); SP.p = p; SP.inp = ''; $('#spQ').innerHTML = esc(p.plain); $('#spA').textContent = ''; }
+function spCheck(force){
+  const want = fmtAns(SP.p);
+  if(!force && SP.inp.length < want.length) return;
+  if(check(SP.p, SP.inp).ok){ SP.score++; $('#spScore').textContent = SP.score; beep(true); spNext(); }
+  else if(force || SP.inp.length >= want.length){ SP.errs++; beep(false); const a = $('#spA'); a.classList.remove('flashbad'); void a.offsetWidth; a.classList.add('flashbad'); SP.inp = ''; setTimeout(() => { if(SP) $('#spA').textContent = ''; }, 250); }
+}
+function spLoop(){
+  if(!SP || !SP.running) return;
+  const left = SP.dur - (performance.now() - SP.t0);
+  if(left <= 0){
+    SP.running = false;
+    const best = sprintBest[SP.kind] || 0, rec = SP.score > best;
+    if(rec){ sprintBest[SP.kind] = SP.score; LS.set('sprint', sprintBest); }
+    const log = LS.get('sprintLog', []); log.push({ d: Date.now(), k: SP.kind, s: SP.score, e: SP.errs }); LS.set('sprintLog', log.slice(-500));
+    beep('win'); if(rec) confetti();
+    overlay(`<h2 style="margin-top:0">${rec ? T('New record! 🏆', 'Yeni rekor! 🏆') : T('Time’s up!', 'Süre bitti!')}</h2><div class="stats3"><div><b>${SP.score}</b><span class="muted">${T('correct', 'doğru')}</span></div><div><b>${SP.errs}</b><span class="muted">${T('mistakes', 'hata')}</span></div><div><b>${Math.max(best, SP.score)}</b><span class="muted">${T('best', 'rekor')}</span></div></div>
+      <div class="row" style="justify-content:center"><button class="ghost" onclick="closeOv();renderSprint()">${T('Back', 'Geri')}</button><button class="pri" onclick="closeOv();startSprint('${SP.kind}')">🔁 ${T('Again', 'Tekrar')}</button></div>`);
+    return;
+  }
+  $('#spTime').textContent = Math.ceil(left / 1000); $('#spBar').style.width = (left / SP.dur * 100) + '%';
+  requestAnimationFrame(spLoop);
+}
+
+/* =========================================================================
+   PARENT
+   ========================================================================= */
+let parentOK = false;
+function renderParent(){
+  if(S.pin && !parentOK){
+    const p = prompt(T('Parent PIN', 'Veli şifresi'));
+    if(p !== S.pin){ showView('home'); return; } parentOK = true;
+  }
+  const n = hist.length, last10 = hist.slice(-10), acc10 = last10.length ? Math.round(last10.reduce((s, h) => s + h.fc / h.n, 0) / last10.length * 100) : null;
+  const weekAgo = Date.now() - 7 * 864e5, wk = hist.filter(h => h.d >= weekAgo), wkMin = Math.round(wk.reduce((s, h) => s + (h.tot || h.sec), 0) / 60);
+  const days = []; for(let i = 13; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); const k = ymd(d); days.push([k, hist.filter(h => h.day === k).length]); }
+  const maxD = Math.max(S.goal, ...days.map(d => d[1]));
+  const bars = `<svg viewBox="0 0 560 150" width="100%">${days.map(([k, v], i) => { const h = v / maxD * 110, x = 10 + i * 39; return `<rect x="${x}" y="${120 - h}" width="28" height="${h}" rx="5" fill="${v >= S.goal ? '#2fae66' : '#ff8a3d'}"/><text x="${x + 14}" y="138" text-anchor="middle" font-size="11" fill="#7a7686">${k.slice(8)}</text>${v ? `<text x="${x + 14}" y="${114 - h}" text-anchor="middle" font-size="12" fill="#2b2a33">${v}</text>` : ''}`; }).join('')}<line x1="5" x2="555" y1="${120 - S.goal / maxD * 110}" y2="${120 - S.goal / maxD * 110}" stroke="#7b61ff" stroke-dasharray="5 4"/></svg>`;
+  const lvRows = LEVELS.filter(l => prog[l.id]).map(l => { const p = prog[l.id]; return `<tr><td>${GROUPS[l.g].i} ${esc(lname(l))}</td><td>${p.sheets}</td><td>${p.three}/3</td><td>${Math.round(p.bestAcc * 100)}%</td><td>${p.bestTime == null ? '–' : fmtT(p.bestTime)} / ${fmtT(l.n * l.t)}</td><td>${p.mastered ? '✅' : ''}</td></tr>`; }).join('');
+  const miss = Object.values(missed).sort((a, b) => b.c - a.c).slice(0, 12);
+  const recent = hist.slice(-15).reverse().map(h => { const l = LV[h.lv]; return `<tr><td>${new Date(h.d).toLocaleDateString(S.lang)} ${new Date(h.d).toLocaleTimeString(S.lang, { hour: '2-digit', minute: '2-digit' })}</td><td>${l ? esc(lname(l)) : T('Mistakes review', 'Hata tekrarı')}</td><td>${h.fc}/${h.n}</td><td>${fmtT(h.sec)} / ${fmtT(h.tgt)}</td><td>${'⭐'.repeat(h.stars)}</td></tr>`; }).join('');
+  $('#parentBody').innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><b>${hist.filter(h => h.day === today()).length}/${S.goal}</b><span>${T('sheets today', 'bugünkü sayfa')}</span></div>
+    <div class="kpi"><b>🔥 ${streak()}</b><span>${T('day streak', 'gün seri')}</span></div>
+    <div class="kpi"><b>${wkMin}</b><span>${T('minutes this week', 'bu hafta dakika')}</span></div>
+    <div class="kpi"><b>${acc10 == null ? '–' : acc10 + '%'}</b><span>${T('first-time accuracy (last 10)', 'ilk seferde doğruluk (son 10)')}</span></div>
+    <div class="kpi"><b>${n}</b><span>${T('sheets in total', 'toplam sayfa')}</span></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>${T('Sheets per day (last 14 days)', 'Günlük sayfa (son 14 gün)')}</h3>${bars}<p class="muted small">${T('Dashed line = daily goal. Short daily practice works better than long weekly sessions.', 'Kesikli çizgi = günlük hedef. Kısa ve her gün çalışmak, haftada bir uzun çalışmaktan daha etkilidir.')}</p></div>
+  <div class="card"><h3>📌 ${T('Problems he found hard', 'Zorlandığı sorular')}</h3>
+    ${miss.length ? `<div class="tw"><table><tr><th>${T('Problem', 'Soru')}</th><th>${T('Answer', 'Cevap')}</th><th>${T('Missed', 'Hata')}</th></tr>${miss.map(m => `<tr><td>${esc(m.p.plain)}</td><td>${esc(fmtAns(m.p))}</td><td>${'●'.repeat(m.c)}</td></tr>`).join('')}</table></div><button class="sec" style="margin-top:10px" id="pRev">🔁 ${T('Start a review sheet', 'Tekrar sayfası başlat')}</button>` : `<p class="muted">${T('Nothing yet. Problems missed on the first try appear here.', 'Henüz yok. İlk denemede yanlış yapılan sorular burada görünür.')}</p>`}</div>
+  <div class="card"><h3>📝 ${T('Placement test', 'Seviye belirleme testi')}</h3><p class="muted small" style="margin-top:0">${T('About 19 questions from simple sums to equations. It stops after 3 misses in a row and suggests where to start.', 'Basit işlemlerden denklemlere yaklaşık 19 soru. Üst üste 3 yanlışta durur ve başlangıç seviyesi önerir.')}</p><button class="sec" id="pPl">📝 ${T('Start the test', 'Testi başlat')}</button></div>
+  <div class="card"><h3>🖨️ ${T('Print a paper worksheet', 'Kâğıt çalışma sayfası yazdır')}</h3>
+    <p class="muted small" style="margin-top:0">${T('20 problems plus an answer key on a second page.', '20 soru ve ikinci sayfada cevap anahtarı.')}</p>
+    <div class="row"><select id="prLv">${LEVELS.map(l => `<option value="${l.id}" ${l === currentLevel() ? 'selected' : ''}>${GROUPS[l.g].i} ${esc(lname(l))}</option>`).join('')}</select><button class="pri" id="prBtn">🖨️ ${T('Print', 'Yazdır')}</button></div></div>
+  <div class="card"><h3>📈 ${T('Level progress', 'Seviye ilerlemesi')}</h3>${lvRows ? `<div class="tw"><table><tr><th>${T('Level', 'Seviye')}</th><th>${T('Sheets', 'Sayfa')}</th><th>⭐⭐⭐</th><th>${T('Best acc.', 'En iyi doğruluk')}</th><th>${T('Best time / target', 'En iyi süre / hedef')}</th><th></th></tr>${lvRows}</table></div>` : `<p class="muted">${T('No sheets yet.', 'Henüz sayfa yok.')}</p>`}</div>
+  <div class="card"><h3>🕘 ${T('Recent sheets', 'Son sayfalar')}</h3>${recent ? `<div class="tw"><table><tr><th>${T('When', 'Zaman')}</th><th>${T('Level', 'Seviye')}</th><th>${T('Right 1st time', 'İlk seferde')}</th><th>${T('Time / target', 'Süre / hedef')}</th><th></th></tr>${recent}</table></div>` : `<p class="muted">–</p>`}</div>
+  <div class="card"><h3>⚙️ ${T('Settings', 'Ayarlar')}</h3>
+    <label class="f">${T('Child’s name', 'Çocuğun adı')}<input type="text" id="sName" value="${esc(S.name)}" style="max-width:220px"></label>
+    <label class="f">${T('Language', 'Dil')}<select id="sLang"><option value="en">English</option><option value="tr">Türkçe</option></select></label>
+    <label class="f">${T('Daily goal (sheets)', 'Günlük hedef (sayfa)')}<input type="number" id="sGoal" min="1" max="10" value="${S.goal}" style="width:90px"></label>
+    <label class="f">${T('Check each answer immediately (good for young children)', 'Her cevabı hemen kontrol et (küçük çocuklar için)')}<input type="checkbox" id="sInst" ${S.instant ? 'checked' : ''}></label>
+    <label class="f">${T('Show timer', 'Süreyi göster')}<input type="checkbox" id="sTimer" ${S.timer ? 'checked' : ''}></label>
+    <label class="f">${T('Sounds', 'Sesler')}<input type="checkbox" id="sSound" ${S.sound ? 'checked' : ''}></label>
+    <label class="f">${T('Unlocked up to level', 'Şu seviyeye kadar açık')}<select id="sUnl" style="max-width:300px">${LEVELS.map(l => `<option value="${l.idx}" ${l.idx === S.unlocked ? 'selected' : ''}>${l.idx + 1}. ${GROUPS[l.g].i} ${esc(lname(l))}</option>`).join('')}</select></label>
+    <label class="f">${T('Unlock every level (free practice)', 'Tüm seviyeleri aç (serbest çalışma)')}<input type="checkbox" id="sAll" ${S.unlockAll ? 'checked' : ''}></label>
+    <label class="f">${T('Parent PIN (blank = none)', 'Veli şifresi (boş = yok)')}<input type="password" inputmode="numeric" id="sPin" value="${esc(S.pin)}" style="max-width:140px"></label>
+  </div>
+  <div class="card"><h3>💾 ${T('Data', 'Veriler')}</h3><p class="muted small" style="margin-top:0">${T('Progress is stored only on this device. Export a backup now and then.', 'İlerleme yalnızca bu cihazda saklanır. Arada bir yedek alın.')}</p>
+    <div class="row"><button id="bExp">⬇ ${T('Export', 'Dışa aktar')}</button><button id="bImp">⬆ ${T('Import', 'İçe aktar')}</button><button class="ghost" id="bReset" style="color:var(--bad)">${T('Reset all progress', 'Tüm ilerlemeyi sıfırla')}</button><input type="file" id="fImp" accept=".json" hidden></div></div>
+  <div class="card"><h3>👨‍🏫 ${T('How to use it (for parents)', 'Nasıl kullanılır (veliler için)')}</h3>
+    <ul style="margin:0;padding-left:20px;line-height:1.6">
+      <li>${T('10–20 minutes every day beats one long session. Same time each day helps.', 'Her gün 10–20 dakika, haftada bir uzun çalışmadan iyidir. Her gün aynı saatte olması yardımcı olur.')}</li>
+      <li>${T('Start a little <b>below</b> his level so the first sheets feel easy. Confidence and speed come first.', 'Seviyesinin biraz <b>altından</b> başlayın; ilk sayfalar kolay gelsin. Önce özgüven ve hız.')}</li>
+      <li>${T('He answers the whole sheet, then checks it and corrects the red ones himself. Let him find the mistake before helping.', 'Önce tüm sayfayı cevaplar, sonra kontrol edip kırmızıları kendisi düzeltir. Yardım etmeden önce hatayı kendisinin bulmasına izin verin.')}</li>
+      <li>${T('Repeating a level is normal: mastery means accurate <i>and</i> fluent (⭐⭐⭐ three times).', 'Bir seviyeyi tekrarlamak normaldir: ustalık hem doğru hem akıcı olmaktır (üç kez ⭐⭐⭐).')}</li>
+      <li>${T('Praise effort and improvement (faster time, fewer red boxes) more than the score.', 'Puandan çok çabayı ve gelişmeyi (daha kısa süre, daha az kırmızı) övün.')}</li>
+    </ul></div>`;
+  $('#sLang').value = S.lang;
+  const bind = (id, fn) => $(id).addEventListener('change', e => { fn(e.target); save(); });
+  bind('#sName', e => S.name = e.value.trim().slice(0, 30));
+  bind('#sLang', e => { S.lang = e.value; applyLang(); renderParent(); });
+  bind('#sGoal', e => S.goal = Math.max(1, Math.min(10, +e.value || 2)));
+  bind('#sInst', e => S.instant = e.checked);
+  bind('#sTimer', e => S.timer = e.checked);
+  bind('#sSound', e => S.sound = e.checked);
+  bind('#sUnl', e => S.unlocked = +e.value);
+  bind('#sAll', e => S.unlockAll = e.checked);
+  bind('#sPin', e => S.pin = e.value.trim());
+  if($('#pRev')) $('#pRev').onclick = startReview;
+  $('#pPl').onclick = placement;
+  $('#prBtn').onclick = () => printSheet($('#prLv').value);
+  $('#bExp').onclick = () => {
+    const data = { app: 'MathSteps', v: 1, S, prog, hist, missed, stickers, sprintBest };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    a.download = `mathsteps-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  };
+  $('#bImp').onclick = () => $('#fImp').click();
+  $('#fImp').onchange = async e => {
+    try{ const d = JSON.parse(await e.target.files[0].text()); if(d.app !== 'MathSteps') throw 0;
+      Object.assign(S, d.S); prog = d.prog || {}; hist = d.hist || []; missed = d.missed || {}; stickers = d.stickers || []; sprintBest = d.sprintBest || {};
+      save(); LS.set('prog', prog); LS.set('hist', hist); LS.set('missed', missed); LS.set('stickers', stickers); LS.set('sprint', sprintBest);
+      applyLang(); renderParent(); alert(T('Backup restored.', 'Yedek geri yüklendi.'));
+    }catch(err){ alert(T('This is not a MathSteps backup file.', 'Bu bir MathSteps yedek dosyası değil.')); }
+  };
+  $('#bReset').onclick = () => {
+    if(!confirm(T('Delete all sheets, stars, stickers and level progress?', 'Tüm sayfalar, yıldızlar, çıkartmalar ve seviye ilerlemesi silinsin mi?'))) return;
+    prog = {}; hist = []; missed = {}; stickers = []; sprintBest = {};
+    ['prog', 'hist', 'missed', 'stickers', 'sprint', 'sprintLog'].forEach(k => localStorage.removeItem('ms_' + k));
+    renderParent();
+  };
+}
+function printSheet(id){
+  const l = LV[id], ps = makeSheet(l, 20);
+  const head = (t) => `<h2>🧮 MathSteps · ${esc(lname(l))}${t}</h2><div class="meta"><span>${T('Name', 'Ad')}: ____________________</span><span>${T('Date', 'Tarih')}: ___________</span><span>${T('Time', 'Süre')}: ______ (${T('target', 'hedef')} ${fmtT(20 * l.t)})</span></div>`;
+  $('#printArea').innerHTML = `<div class="pp">${head('')}<div class="pgrid">${ps.map((p, i) => `<div class="pitem"><span class="n">${i + 1}.</span><span>${probHTML(p)}</span></div>`).join('')}</div></div>
+    <div class="pp"><h2>${T('Answer key', 'Cevap anahtarı')} · ${esc(lname(l))}</h2><ol class="akey">${ps.map(p => `<li>${esc(fmtAns(p))}</li>`).join('')}</ol></div>`;
+  setTimeout(() => window.print(), 100);
+}
+
+/* =========================================================================
+   NAV, SETUP, INIT
+   ========================================================================= */
+function showView(v){
+  $$('.view').forEach(e => e.classList.toggle('on', e.id === v + 'View'));
+  $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if(v !== 'sprint' && SP) SP.running = false;
+  if(v === 'home') renderHome();
+  if(v === 'sprint') renderSprint();
+  if(v === 'parent') renderParent();
+  if(v !== 'parent') parentOK = false;
+}
+$$('nav button').forEach(b => b.onclick = () => { if(SH && !SH.done){ if(!confirm(T('Leave this sheet? It will not be saved.', 'Bu sayfadan çıkılsın mı? Kaydedilmeyecek.'))) return; clearInterval(SH.tick); SH = null; } showView(b.dataset.v); });
+document.addEventListener('keydown', e => {
+  if(e.target.matches('input,select,textarea')) return;
+  const map = { Backspace: 'del', Enter: 'ok', '-': 'neg', '.': '.', ',': '.', '/': '/', ' ': ' ', r: 'R', R: 'R' };
+  const k = /^[0-9]$/.test(e.key) ? e.key : map[e.key];
+  if(!k) return;
+  if(PL && !$('#ov').hidden && $('#plKeys')){ e.preventDefault(); plKey(k); }
+  else if(SH && $('#sheetView').classList.contains('on') && $('#ov').hidden){ e.preventDefault(); onKey(k); }
+  else if(SP && SP.running){ e.preventDefault(); const b = $(`#spKeys button[data-k="${CSS.escape(k)}"]`); if(b) b.dispatchEvent(new PointerEvent('pointerdown')); }
+});
+function setup(){
+  const starts = [
+    [0, '🔢', 'Just starting: counting', 'Yeni başlıyor: sayma'], [LV.a12.idx, '➕', 'Knows numbers, starting addition', 'Sayıları biliyor, toplamaya başlıyor'],
+    [LV.s12.idx, '➖', 'Adds within 20, starting subtraction', '20’ye kadar topluyor, çıkarmaya başlıyor'], [LV.m25.idx, '✖️', 'Starting times tables', 'Çarpım tablosuna başlıyor'],
+    [LV.d25.idx, '➗', 'Knows tables, starting division', 'Tabloyu biliyor, bölmeye başlıyor'], [LV.drem.idx, '🧱', 'Long multiplication & division (age 9–10)', 'Uzun çarpma ve bölme (9–10 yaş)'],
+    [LV.fs.idx, '🍕', 'Fractions, decimals, percent (age 10–11)', 'Kesir, ondalık, yüzde (10–11 yaş)'], [LV.o1.idx, '⚖️', 'Pre-algebra (age 11–12)', 'Cebire hazırlık (11–12 yaş)']
+  ];
+  overlay(`<h2 style="margin-top:0">🧮 MathSteps</h2>
+    <p>${T('Small steps every day. Let’s set up for your child.', 'Her gün küçük adımlar. Çocuğunuz için ayarlayalım.')}</p>
+    <div class="row" style="justify-content:center;margin-bottom:10px"><button class="sm ${S.lang === 'en' ? 'pri' : ''}" id="lgEn">English</button><button class="sm ${S.lang === 'tr' ? 'pri' : ''}" id="lgTr">Türkçe</button></div>
+    <input type="text" id="stName" placeholder="${T('Child’s name', 'Çocuğun adı')}" value="${esc(S.name)}" style="width:100%;margin-bottom:12px">
+    <p style="margin:0 0 8px;font-weight:700">${T('Where should he start? (pick slightly easy)', 'Nereden başlasın? (biraz kolay olanı seçin)')}</p>
+    <button class="pri" id="plStart" style="width:100%;margin-bottom:8px">📝 ${T('Take a short placement test (recommended)', 'Kısa seviye belirleme testi (önerilir)')}</button>
+    <div style="display:grid;gap:8px">${starts.map(([i, ic, en, tr]) => `<button class="ghost" data-st="${i}" style="text-align:left">${ic} ${T(en, tr)}</button>`).join('')}</div>
+    <p class="muted small">${T('You can change this any time in the Parent tab.', 'Bunu Veli sekmesinden istediğiniz zaman değiştirebilirsiniz.')}</p>`);
+  $('#lgEn').onclick = () => { S.lang = 'en'; save(); applyLang(); setup(); };
+  $('#lgTr').onclick = () => { S.lang = 'tr'; save(); applyLang(); setup(); };
+  $$('[data-st]').forEach(b => b.onclick = () => { S.name = $('#stName').value.trim().slice(0, 30); S.unlocked = +b.dataset.st; S.setup = true; save(); closeOv(); renderHome(); });
+  $('#plStart').onclick = () => { S.name = $('#stName').value.trim().slice(0, 30); save(); placement(); };
+}
+
+/* ---------- placement test ---------- */
+const PL_LEVELS = ['a20', 's20', 'mall', 'a33', 's33', 'drem', 'm21', 'd31', 'w2', 'm22', 'fsame', 'fdiff', 'dadd', 'per', 'pct1', 'fmul', 'ratio', 'o2', 'e3'];
+let PL = null;
+function placement(){
+  PL = { i: 0, res: [], wrongRun: 0, inp: '' };
+  plQuestion();
+}
+function plQuestion(){
+  if(PL.i >= PL_LEVELS.length || PL.wrongRun >= 3) return plResult();
+  const l = LV[PL_LEVELS[PL.i]]; PL.p = l.gen(); PL.inp = ''; PL.t0 = Date.now();
+  overlay(`<h2 style="margin:0 0 4px">📝 ${T('Placement test', 'Seviye belirleme testi')}</h2>
+    <p class="muted small" style="margin:0 0 10px">${T('Question', 'Soru')} ${PL.i + 1} / ${PL_LEVELS.length} · ${GROUPS[l.g].i} ${esc(T(GROUPS[l.g].en, GROUPS[l.g].tr))} · ${T('Use paper if you need to. Skip if you don’t know it yet.', 'Gerekirse kâğıt kullan. Bilmiyorsan geç.')}</p>
+    <div class="pc focus" id="plCard" style="max-width:440px;margin:0 auto 10px"><div class="pq">${probHTML(PL.p)}</div><div class="ans" id="plAns"></div></div>
+    <div class="keys" id="plKeys" style="max-width:420px"></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><button class="ghost sm" id="plQuit">✕ ${T('Stop', 'Bitir')}</button><button class="ghost sm" id="plSkip">${T('I don’t know yet ⏭', 'Henüz bilmiyorum ⏭')}</button></div>`);
+  buildKeys($('#plKeys'), l.keys || '', plKey);
+  $('#plSkip').onclick = () => plAnswer(false);
+  $('#plQuit').onclick = () => { PL = null; closeOv(); if(!S.setup) setup(); };
+}
+function plKey(k){
+  if(!PL) return;
+  if(k === 'ok'){ if(PL.inp.trim()) plAnswer(check(PL.p, PL.inp).ok); return; }
+  PL.inp = editInput(PL.inp, k); $('#plAns').innerHTML = showInput(PL.inp);
+}
+function plAnswer(ok){
+  PL.res.push({ id: PL_LEVELS[PL.i], ok, sec: (Date.now() - PL.t0) / 1000 });
+  PL.wrongRun = ok ? 0 : PL.wrongRun + 1; PL.i++;
+  const c = $('#plCard'); if(c){ c.classList.add(ok ? 'right' : 'wrong'); }
+  beep(ok); setTimeout(plQuestion, 450);
+}
+function plResult(){
+  const firstWrong = PL.res.find(x => !x.ok);
+  const start = firstWrong ? LV[firstWrong.id] : LV.o1;
+  const rows = PL.res.map(x => `<tr><td>${x.ok ? '✅' : '❌'}</td><td>${esc(lname(LV[x.id]))}</td><td>${Math.round(x.sec)} s</td></tr>`).join('');
+  overlay(`<h2 style="margin-top:0">📝 ${T('Placement result', 'Test sonucu')}</h2>
+    <p style="font-size:19px">${T('Suggested starting level', 'Önerilen başlangıç seviyesi')}:<br><b>${GROUPS[start.g].i} ${esc(lname(start))}</b></p>
+    <div class="tw" style="text-align:left"><table>${rows}</table></div>
+    <p class="muted small">${T('He starts at the first topic he missed. Easier levels stay open for practice. Long answer times (over a minute) also suggest more practice is useful there.', 'İlk yanlış yaptığı konudan başlar. Daha kolay seviyeler çalışma için açık kalır. Bir dakikadan uzun süren sorular da o konuda biraz daha çalışmanın faydalı olacağını gösterir.')}</p>
+    <div class="row" style="justify-content:center"><button class="ghost" id="plOwn">${T('Choose myself', 'Kendim seçeyim')}</button><button class="pri" id="plGo">▶ ${T('Start here', 'Buradan başla')}</button></div>`);
+  $('#plGo').onclick = () => { S.unlocked = start.idx; S.setup = true; save(); PL = null; closeOv(); renderHome(); if($('#parentView').classList.contains('on')) renderParent(); };
+  $('#plOwn').onclick = () => { PL = null; closeOv(); if(!S.setup) setup(); else showView('parent'); };
+}
+applyLang(); renderHome();
+if(!S.setup) setup();
+if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
